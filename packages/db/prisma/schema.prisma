@@ -1,0 +1,694 @@
+// =============================================================
+//  Phrase & Idioms — Database schema (PostgreSQL + Prisma)
+//  Domains: Auth/User · Content · Practice/Progress · Exam ·
+//           Mission (7/15 day) · Gamification
+// =============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------
+
+enum Role {
+  USER
+  EDITOR
+  ADMIN
+}
+
+/// Which language the learner is studying
+enum Track {
+  ENGLISH // English idioms & phrases only
+  BANGLA // Bangla বাগধারা / প্রবাদ only
+  MIXED // both, interleaved
+}
+
+enum Lang {
+  EN
+  BN
+}
+
+// Tone of app messages when uiLang = BN (docs/VOICE.md). Critical bodies are always SHUDDHO.
+enum Voice {
+  MIXED // default: mostly shuddho, sprinkled with the three dialects
+  SHUDDHO // standard চলিত Bangla
+  DHAKAIYA // Dhaka
+  CHATGAIYA // Chittagong
+  SYLHETI // Sylhet
+}
+
+enum ItemType {
+  IDIOM
+  PHRASE
+  PROVERB
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+// Difficulty the learner picks before a flashcard / quiz session (Review mode has none).
+// EASY   → BEGINNER items, 3 options, Bangla hint shown, no timer, +1 XP per correct
+// MEDIUM → BEGINNER + INTERMEDIATE, 4 options, hint after a miss, +2 XP
+// HARD   → INTERMEDIATE + ADVANCED, close distractors, no hints, more FILL_BLANK / MCQ_REVERSE, 20 s per question, +3 XP
+enum PracticeLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuestionType {
+  MCQ_MEANING // show idiom → pick meaning
+  MCQ_REVERSE // show meaning → pick idiom
+  FILL_BLANK // complete the sentence
+  TRUE_FALSE // is this usage correct?
+  MATCH // match idioms with meanings
+}
+
+enum MasteryStatus {
+  NEW
+  LEARNING
+  REVIEW
+  MASTERED
+}
+
+enum PracticeMode {
+  FLASHCARD
+  QUIZ
+  REVIEW // spaced-repetition due items
+  MISSION // started from a mission task
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED // time ran out, auto-graded
+}
+
+enum MissionStatus {
+  ACTIVE
+  COMPLETED
+  FAILED
+  ABANDONED
+}
+
+enum DayStatus {
+  LOCKED
+  AVAILABLE
+  COMPLETED
+  MISSED
+}
+
+enum TaskType {
+  LEARN_ITEMS
+  PRACTICE
+  QUIZ
+  REVIEW
+  EXAM
+}
+
+enum XpSource {
+  PRACTICE
+  EXAM
+  MISSION_DAY
+  MISSION_COMPLETE
+  STREAK_BONUS
+  BADGE
+}
+
+enum Platform {
+  ANDROID
+  IOS
+  WEB
+}
+
+// ---------------------------------------------------------------
+// Auth & User  (Better Auth compatible tables)
+// ---------------------------------------------------------------
+
+model User {
+  id             String    @id @default(cuid())
+  name           String?
+  email          String?   @unique
+  emailVerified  Boolean   @default(false)
+  phone          String?   @unique
+  image          String?
+  role           Role      @default(USER)
+  preferredTrack Track     @default(MIXED)
+  level          Difficulty @default(BEGINNER)
+  uiLang         Lang      @default(BN)
+  voice          Voice     @default(MIXED)
+  dailyGoal      Int       @default(10)
+  practiceLevel  PracticeLevel @default(MEDIUM) // last level picked in practice, pre-selected next time
+  timezone       String    @default("Asia/Dhaka")
+  xp             Int       @default(0)
+  currentStreak  Int       @default(0)
+  longestStreak  Int       @default(0)
+  lastActiveOn   DateTime? @db.Date
+  onboarded      Boolean   @default(false)
+  // reminders + notification prefs (Settings, onboarding "daily reminder")
+  reminderEnabled Boolean  @default(true)
+  reminderTime    String   @default("20:00") // HH:MM in the user's time zone
+  notifyStreak    Boolean  @default(true)
+  notifyMission   Boolean  @default(true)
+  notifyExam      Boolean  @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions         Session[]
+  accounts         Account[]
+  pushTokens       PushToken[]
+  itemProgress     UserItemProgress[]
+  practiceSessions PracticeSession[]
+  examAttempts     ExamAttempt[]
+  missions         UserMission[]
+  badges           UserBadge[]
+  certificates     Certificate[]
+  dailyActivity    DailyActivity[]
+  xpEvents         XpEvent[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id           String    @id @default(cuid())
+  userId       String
+  providerId   String // "google" | "credential" (email + password; hash in `password`)
+  accountId    String
+  accessToken  String?
+  refreshToken String?
+  idToken      String?
+  accessTokenExpiresAt  DateTime? // Better Auth
+  refreshTokenExpiresAt DateTime? // Better Auth
+  scope        String? // Better Auth (OAuth scopes)
+  password     String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
+  @@index([identifier])
+}
+
+model PushToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  platform  Platform
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------
+// Content: idioms / phrases / proverbs + questions
+// ---------------------------------------------------------------
+
+model Category {
+  id        String  @id @default(cuid())
+  slug      String  @unique
+  nameEn    String
+  nameBn    String
+  icon      String?
+  sortOrder Int     @default(0)
+
+  items Item[]
+}
+
+/// One idiom / phrase / proverb (English OR Bangla)
+model Item {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  type          ItemType
+  lang          Lang
+  text          String // "Break the ice" | "অকালকুষ্মাণ্ড"
+  pronunciation String?
+  meaningEn     String
+  meaningBn     String
+  explanation   String?
+  origin        String?
+  difficulty    Difficulty    @default(BEGINNER)
+  audioUrl      String?
+  categoryId    String?
+  status        ContentStatus @default(DRAFT)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  category         Category?          @relation(fields: [categoryId], references: [id])
+  examples         ItemExample[]
+  questions        Question[]
+  progress         UserItemProgress[]
+  equivalents      ItemEquivalent[]   @relation("EquivalentFrom")
+  equivalentOf     ItemEquivalent[]   @relation("EquivalentTo")
+  missionTaskItems MissionTaskItem[]
+
+  @@index([lang, status, difficulty])
+}
+
+model ItemExample {
+  id          String  @id @default(cuid())
+  itemId      String
+  sentence    String
+  translation String?
+  sortOrder   Int     @default(0)
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+/// Cross-language equivalent: "Carry coals to Newcastle" ⇄ "তেলা মাথায় তেল দেওয়া"
+model ItemEquivalent {
+  itemId       String
+  equivalentId String
+  note         String?
+
+  item       Item @relation("EquivalentFrom", fields: [itemId], references: [id], onDelete: Cascade)
+  equivalent Item @relation("EquivalentTo", fields: [equivalentId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, equivalentId])
+}
+
+model Question {
+  id            String        @id @default(cuid())
+  itemId        String?
+  type          QuestionType
+  lang          Lang
+  prompt        String
+  correctAnswer String? // for FILL_BLANK
+  explanation   String?
+  difficulty    Difficulty    @default(BEGINNER)
+  status        ContentStatus @default(DRAFT)
+  createdAt     DateTime      @default(now())
+
+  item            Item?            @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  options         QuestionOption[]
+  examQuestions   ExamQuestion[]
+  practiceAnswers PracticeAnswer[]
+  examAnswers     ExamAnswer[]
+
+  @@index([lang, type, status])
+}
+
+model QuestionOption {
+  id         String  @id @default(cuid())
+  questionId String
+  text       String
+  isCorrect  Boolean @default(false)
+  matchKey   String? // pairs options for MATCH questions
+  sortOrder  Int     @default(0)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+// ---------------------------------------------------------------
+// Practice & Progress (spaced repetition, streak, XP)
+// ---------------------------------------------------------------
+
+/// Per-user SRS state for every item the user has seen (SM-2)
+model UserItemProgress {
+  id             String        @id @default(cuid())
+  userId         String
+  itemId         String
+  status         MasteryStatus @default(NEW)
+  easeFactor     Float         @default(2.5)
+  intervalDays   Int           @default(0)
+  repetitions    Int           @default(0)
+  dueAt          DateTime      @default(now())
+  correctCount   Int           @default(0)
+  wrongCount     Int           @default(0)
+  bookmarked     Boolean       @default(false)
+  lastReviewedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, itemId])
+  @@index([userId, dueAt])
+}
+
+model PracticeSession {
+  id                String       @id @default(cuid())
+  userId            String
+  track             Track
+  mode              PracticeMode
+  level             PracticeLevel? // null for REVIEW (due items decide)
+  userMissionTaskId String?
+  questionIds       String[]     @default([]) // questions served, in order (answers must belong to this list)
+  totalQuestions    Int          @default(0)
+  correctCount      Int          @default(0)
+  xpEarned          Int          @default(0)
+  startedAt         DateTime     @default(now())
+  endedAt           DateTime?
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userMissionTask UserMissionTask? @relation(fields: [userMissionTaskId], references: [id], onDelete: SetNull)
+  answers         PracticeAnswer[]
+}
+
+model PracticeAnswer {
+  id               String   @id @default(cuid())
+  sessionId        String
+  questionId       String
+  selectedOptionId String?
+  answerText       String?
+  isCorrect        Boolean
+  timeMs           Int?
+  createdAt        DateTime @default(now())
+
+  session  PracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  question Question        @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+/// One row per user per day — drives streaks & activity heatmap
+model DailyActivity {
+  userId            String
+  date              DateTime @db.Date
+  xp                Int      @default(0)
+  itemsLearned      Int      @default(0)
+  questionsAnswered Int      @default(0)
+  correctAnswers    Int      @default(0)
+  minutes           Int      @default(0)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, date])
+}
+
+/// XP ledger (audit trail; User.xp is the cached total)
+model XpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  source    XpSource
+  refId     String? // sessionId / attemptId / userMissionId ...
+  amount    Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// ---------------------------------------------------------------
+// Exam (all free)
+// ---------------------------------------------------------------
+
+model Exam {
+  id               String        @id @default(cuid())
+  slug             String        @unique
+  titleEn          String
+  titleBn          String
+  descriptionEn    String?
+  descriptionBn    String?
+  track            Track
+  difficulty       Difficulty    @default(BEGINNER)
+  durationMin      Int           @default(15)
+  passPercent      Int           @default(60)
+  isFree           Boolean       @default(true)
+  shuffleQuestions Boolean       @default(true)
+  maxAttempts      Int? // null = unlimited
+  isWeekly         Boolean       @default(false) // weekly challenge: hero on the exam list, `endsAt` = next Saturday 00:00 (user tz)
+  status           ContentStatus @default(DRAFT)
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+
+  questions    ExamQuestion[]
+  attempts     ExamAttempt[]
+  missionTasks MissionTask[]
+}
+
+model ExamQuestion {
+  examId     String
+  questionId String
+  sortOrder  Int    @default(0)
+  marks      Int    @default(1)
+
+  exam     Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@id([examId, questionId])
+}
+
+model ExamAttempt {
+  id          String        @id @default(cuid())
+  examId      String
+  userId      String
+  status      AttemptStatus @default(IN_PROGRESS)
+  startedAt   DateTime      @default(now())
+  expiresAt   DateTime // startedAt + durationMin (server-enforced)
+  submittedAt DateTime?
+  score       Int           @default(0)
+  totalMarks  Int
+  percentage  Float?
+  passed      Boolean?
+  xpEarned    Int           @default(0)
+
+  exam    Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers ExamAnswer[]
+
+  @@index([examId, score])
+  @@index([userId, status])
+}
+
+model ExamAnswer {
+  id               String  @id @default(cuid())
+  attemptId        String
+  questionId       String
+  selectedOptionId String?
+  answerText       String?
+  isCorrect        Boolean @default(false)
+  marksAwarded     Int     @default(0)
+
+  attempt  ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+}
+
+// ---------------------------------------------------------------
+// Mission (7-day / 15-day challenge) — template + user instance
+// ---------------------------------------------------------------
+
+model Mission {
+  id            String        @id @default(cuid())
+  slug          String        @unique
+  titleEn       String
+  titleBn       String
+  descriptionEn String?
+  descriptionBn String?
+  durationDays  Int // 7 or 15
+  track         Track
+  difficulty    Difficulty    @default(BEGINNER)
+  graceDays     Int           @default(1) // allowed missed days before FAILED
+  xpReward      Int           @default(200)
+  coverImage    String?
+  badgeId       String?
+  status        ContentStatus @default(DRAFT)
+  createdAt     DateTime      @default(now())
+
+  badge     Badge?        @relation(fields: [badgeId], references: [id])
+  days      MissionDay[]
+  userRuns  UserMission[]
+}
+
+model MissionDay {
+  id        String @id @default(cuid())
+  missionId String
+  dayNumber Int
+  titleEn   String
+  titleBn   String
+  xpReward  Int    @default(20)
+
+  mission  Mission          @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  tasks    MissionTask[]
+  userDays UserMissionDay[]
+
+  @@unique([missionId, dayNumber])
+}
+
+model MissionTask {
+  id           String   @id @default(cuid())
+  missionDayId String
+  type         TaskType
+  titleEn      String
+  titleBn      String
+  targetCount  Int      @default(5) // e.g. learn 5 items, answer 10 q
+  examId       String?
+  sortOrder    Int      @default(0)
+
+  missionDay MissionDay        @relation(fields: [missionDayId], references: [id], onDelete: Cascade)
+  exam       Exam?             @relation(fields: [examId], references: [id])
+  items      MissionTaskItem[]
+  userTasks  UserMissionTask[]
+}
+
+model MissionTaskItem {
+  taskId String
+  itemId String
+
+  task MissionTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  item Item        @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, itemId])
+}
+
+/// A user's run of a mission
+model UserMission {
+  id             String        @id @default(cuid())
+  userId         String
+  missionId      String
+  status         MissionStatus @default(ACTIVE)
+  currentDay     Int           @default(1)
+  missedDays     Int           @default(0)
+  startedAt      DateTime      @default(now())
+  completedAt    DateTime?
+  lastProgressAt DateTime?
+
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mission     Mission          @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  days        UserMissionDay[]
+  certificate Certificate?
+
+  @@index([userId, status])
+}
+
+model UserMissionDay {
+  id            String    @id @default(cuid())
+  userMissionId String
+  missionDayId  String
+  dayNumber     Int
+  unlocksOn     DateTime  @db.Date
+  status        DayStatus @default(LOCKED)
+  completedAt   DateTime?
+
+  userMission UserMission       @relation(fields: [userMissionId], references: [id], onDelete: Cascade)
+  missionDay  MissionDay        @relation(fields: [missionDayId], references: [id], onDelete: Cascade)
+  tasks       UserMissionTask[]
+
+  @@unique([userMissionId, dayNumber])
+}
+
+model UserMissionTask {
+  id               String    @id @default(cuid())
+  userMissionDayId String
+  missionTaskId    String
+  progress         Int       @default(0)
+  completed        Boolean   @default(false)
+  completedAt      DateTime?
+
+  userMissionDay   UserMissionDay    @relation(fields: [userMissionDayId], references: [id], onDelete: Cascade)
+  missionTask      MissionTask       @relation(fields: [missionTaskId], references: [id], onDelete: Cascade)
+  practiceSessions PracticeSession[]
+
+  @@unique([userMissionDayId, missionTaskId])
+}
+
+// ---------------------------------------------------------------
+// Gamification
+// ---------------------------------------------------------------
+
+model Badge {
+  id            String  @id @default(cuid())
+  code          String  @unique // "STREAK_7", "MISSION_15_EN" ...
+  nameEn        String
+  nameBn        String
+  descriptionEn String?
+  descriptionBn String?
+  icon          String
+  criteria      Json?
+
+  users    UserBadge[]
+  missions Mission[]
+}
+
+model UserBadge {
+  userId   String
+  badgeId  String
+  earnedAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, badgeId])
+}
+
+/// Issued when a mission is completed. Public page: phraseidioms.app/v/{code}
+/// Name, title and stats are copied at issue time so the certificate never changes afterwards.
+model Certificate {
+  id            String    @id @default(cuid())
+  code          String    @unique // "PI-7K2X-91": Crockford base32, no 0/O/1/I/L; printed on the PDF and in the QR
+  userId        String
+  userMissionId String    @unique
+  holderName    String // as confirmed by the user before issue (Latin script recommended for LinkedIn)
+  missionTitle  String // English title at issue time
+  track         Track
+  stats         Json // { items: 70, accuracy: 92, daysDone: 7, daysTotal: 7, finalScore: 46, finalTotal: 50 }
+  pdfUrl        String? // A4 landscape PDF in R2
+  imageUrl      String? // 1200×630 PNG social card in R2 (also served as og:image)
+  isPublic      Boolean   @default(true) // false → verify page only says "valid", no name or stats
+  views         Int       @default(0) // verify page opens (bots and the owner excluded)
+  revokedAt     DateTime? // set by an admin (e.g. cheating); verify page then says "revoked"
+  revokeReason  String?
+  issuedAt      DateTime  @default(now())
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userMission UserMission        @relation(fields: [userMissionId], references: [id], onDelete: Cascade)
+  shares      CertificateShare[]
+}
+
+enum ShareTarget {
+  LINKEDIN_POST // LinkedIn app share sheet / web composer, caption pre-filled
+  LINKEDIN_PROFILE // "Add to profile" → Licenses & certifications
+  FACEBOOK // share dialog with the link; caption copied to clipboard
+  COPY_LINK
+  SYSTEM_SHEET // any other app from the OS share sheet
+}
+
+/// One row per tap on a share button (for "most shared" stats and the admin dashboard).
+model CertificateShare {
+  id            String      @id @default(cuid())
+  certificateId String
+  target        ShareTarget
+  tone          String? // professional | proud | short | edited
+  createdAt     DateTime    @default(now())
+
+  certificate Certificate @relation(fields: [certificateId], references: [id], onDelete: Cascade)
+
+  @@index([certificateId])
+}

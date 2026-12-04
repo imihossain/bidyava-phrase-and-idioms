@@ -1,0 +1,35 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@/*": [
+        "./*"
+      ],
+      "@phrase/shared": [
+        "../../packages/shared/src/index.ts"
+      ],
+      "@phrase/shared/copy": [
+        "../../packages/shared/src/copy.ts"
+      ],
+      "@phrase/shared/share": [
+        "../../packages/shared/src/share.ts"
+      ],
+      "@phrase/shared/api": [
+        "../../packages/shared/src/api/index.ts"
+      ],
+      "@phrase/shared/copy/*": [
+        "../../packages/shared/copy/*"
+      ]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}

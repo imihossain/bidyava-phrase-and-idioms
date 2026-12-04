@@ -1,0 +1,26 @@
+{
+  "name": "@phrase/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 4000",
+    "build": "next build",
+    "start": "next start -p 4000",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@phrase/core": "workspace:*",
+    "@phrase/db": "workspace:*",
+    "@phrase/shared": "workspace:*",
+    "better-auth": "^1.7.29",
+    "next": "^15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/react": "^19.3.3",
+    "typescript": "^5.9.3"
+  }
+}

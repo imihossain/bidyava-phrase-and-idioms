@@ -1,0 +1,38 @@
+{
+  "$comment": "Ready-made English text for sharing a certificate. Read by packages/shared/src/share.ts (app + web) and design/src/screens_cert.py (mockups). English only: LinkedIn and Facebook readers are a mixed audience. The app pre-fills the caption in an editable box; the user can change it before posting. Placeholders: {name} {first} {mission} {days} {items} {unit} {accuracy} {url} {hashtags}. Keep each caption under 600 characters (LinkedIn allows 3000; short posts do better).",
+  "org": {
+    "name": "Phrase & Idioms",
+    "site": "phraseidioms.app",
+    "linkedinOrganizationId": null
+  },
+  "unit": {
+    "EN": "English idioms",
+    "BN": "Bangla idioms (বাগধারা)",
+    "MIX": "English–Bangla idiom pairs"
+  },
+  "hashtags": {
+    "EN": ["#LearnEnglish", "#EnglishIdioms", "#PhraseAndIdioms"],
+    "BN": ["#Bangla", "#Bagdhara", "#PhraseAndIdioms"],
+    "MIX": ["#Bilingual", "#EnglishIdioms", "#PhraseAndIdioms"]
+  },
+  "tones": {
+    "professional": {
+      "label": "Professional",
+      "text": "I’m pleased to share that I’ve completed the {mission} on Phrase & Idioms: {items} {unit} in {days} days, with {accuracy}% on the final exam.\n\nYou can verify the certificate here: {url}\n\n{hashtags}"
+    },
+    "proud": {
+      "label": "Proud",
+      "text": "Mission complete! 🎉 {days} days, {items} {unit}, {accuracy}% on the final exam. I just earned my {mission} certificate on Phrase & Idioms. A few minutes a day really adds up.\n\n✅ Verified: {url}\n\n{hashtags}"
+    },
+    "short": {
+      "label": "Short",
+      "text": "Completed the {mission} on Phrase & Idioms ✅ {items} {unit} · {accuracy}% · verified: {url} {hashtags}"
+    }
+  },
+  "defaultTone": "professional",
+  "og": {
+    "title": "{name} completed the {mission}",
+    "description": "{items} {unit} in {days} days · {accuracy}% on the final exam · Verified certificate from Phrase & Idioms",
+    "badge": "🎉 {first} earned a new certificate"
+  }
+}

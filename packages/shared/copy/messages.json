@@ -1,0 +1,797 @@
+{
+  "$comment": "Single source of truth for every user-facing message (feedback, errors, account, streak, missions, exams, empty states, push). Read by packages/shared/src/copy.ts (app) and design/src/copy_deck.py (mockups). Rules: docs/VOICE.md. Every message has a title and an optional body. Each part has en + shuddho (required) and dhakaiya / chatgaiya / sylheti (optional; a missing one falls back to shuddho). A part may be a list: one line is picked per user per day so the app does not repeat itself. critical: true means the body is always shown in shuddho (or en), so instructions are never lost to dialect; the title still uses the user's voice.",
+  "version": 1,
+  "voices": [
+    "shuddho",
+    "dhakaiya",
+    "chatgaiya",
+    "sylheti"
+  ],
+  "mixWeights": {
+    "shuddho": 40,
+    "dhakaiya": 25,
+    "chatgaiya": 17.5,
+    "sylheti": 17.5
+  },
+  "messages": {
+    "auth.signup_pitch": {
+      "title": {
+        "en": "Save your progress",
+        "shuddho": "তোমার পরিশ্রম সেভ রাখো",
+        "dhakaiya": "কষ্ট কইরা শিখবা, হারাইতে দিবা ক্যান?",
+        "chatgaiya": "কষ্ট গরি শিখিবা, হারাইতে দিবা কিল্লাই?",
+        "sylheti": "কষ্ট করি হিকবায়, হারাইতে দিবায় কিতার লাগি?"
+      },
+      "body": {
+        "en": "Create a free account so your streak, missions and certificates are kept on every device.",
+        "shuddho": "ফ্রি অ্যাকাউন্ট খোলো — স্ট্রিক, মিশন আর সার্টিফিকেট সব ফোনে-কম্পিউটারে থেকে যাবে।",
+        "dhakaiya": "ফ্রি অ্যাকাউন্ট খুইলা ফালাও — স্ট্রিক, মিশন, সার্টিফিকেট সব থাকবো যেকোনো ফোনে।",
+        "chatgaiya": "ফ্রি অ্যাকাউন্ট খুলি ফেলো — স্ট্রিক, মিশন, সার্টিফিকেট বেক্কুন থাকিবো যেকোনো ফোনত।",
+        "sylheti": "ফ্রি অ্যাকাউন্ট খুলি লাও — স্ট্রিক, মিশন, সার্টিফিকেট হকলতা থাকবো যেকোনো ফোনো।"
+      }
+    },
+    "auth.login_title": {
+      "title": {
+        "en": "Welcome back",
+        "shuddho": "আবার দেখা হলো!",
+        "dhakaiya": "আরে, আবার আইছো!",
+        "chatgaiya": "আবার আইস্যো!",
+        "sylheti": "আবার আইলায়!"
+      },
+      "body": {
+        "en": "Log in with your email and password.",
+        "shuddho": "ইমেইল আর পাসওয়ার্ড দিয়ে ঢুকে পড়ো।",
+        "dhakaiya": "ইমেইল আর পাসওয়ার্ড দিয়া ঢুইকা পড়ো।",
+        "chatgaiya": "ইমেইল আর পাসওয়ার্ড দি ঢুকি পড়ো।",
+        "sylheti": "ইমেইল আর পাসওয়ার্ড দিয়া ঢুকি যাও।"
+      }
+    },
+    "auth.login_failed": {
+      "critical": true,
+      "title": {
+        "en": "Email or password didn’t match",
+        "shuddho": "ইমেইল বা পাসওয়ার্ড মিলল না",
+        "dhakaiya": "উফ্‌, ইমেইল-পাসওয়ার্ড তো মিললো না!",
+        "chatgaiya": "ইমেইল-পাসওয়ার্ড ন মিলের দে!",
+        "sylheti": "ইমেইল-পাসওয়ার্ড তো মিলের না!"
+      },
+      "body": {
+        "en": "Check both and try again — {left} tries left. Forgot it? Get a reset link by email.",
+        "shuddho": "দুটোই আরেকবার দেখে লেখো। আর {left} বার চেষ্টা করা যাবে। ভুলে গেলে ইমেইলে লিংক নিয়ে নতুন পাসওয়ার্ড দাও।"
+      }
+    },
+    "auth.too_many_tries": {
+      "critical": true,
+      "title": {
+        "en": "Too many tries",
+        "shuddho": "অনেকবার চেষ্টা হয়ে গেছে",
+        "dhakaiya": "আস্তে, আস্তে! ম্যালাবার ট্রাই হইয়া গেছে",
+        "chatgaiya": "এক্কানা জিরাও! বউত বার চেষ্টা অই গেইয়ে",
+        "sylheti": "একটু জিরাও! বাক্কা বার চেষ্টা অই গেছে"
+      },
+      "body": {
+        "en": "For your safety, wait {min} minutes and try again — or reset your password by email.",
+        "shuddho": "তোমার নিরাপত্তার জন্য {min} মিনিট অপেক্ষা করো, তারপর আবার চেষ্টা করো — অথবা ইমেইলে লিংক নিয়ে পাসওয়ার্ড বদলাও।"
+      }
+    },
+    "auth.email_taken": {
+      "critical": true,
+      "title": {
+        "en": "This email already has an account",
+        "shuddho": "এই ইমেইলে আগেই অ্যাকাউন্ট আছে",
+        "dhakaiya": "এই ইমেইলে তো আগেই অ্যাকাউন্ট খোলা!",
+        "chatgaiya": "এই ইমেইলত আগেত্তুন অ্যাকাউন্ট আছে",
+        "sylheti": "এই ইমেইলো আগেউ অ্যাকাউন্ট আছে"
+      },
+      "body": {
+        "en": "Log in instead. Forgot the password? Reset it by email.",
+        "shuddho": "লগ ইন করো। পাসওয়ার্ড ভুলে গেলে ইমেইলে লিংক নিয়ে নতুন পাসওয়ার্ড দাও।"
+      }
+    },
+    "auth.password_weak": {
+      "critical": true,
+      "title": {
+        "en": "That password is too short",
+        "shuddho": "পাসওয়ার্ডটা খুব ছোট",
+        "dhakaiya": "পাসওয়ার্ড তো এক্কেরে পিচ্চি!",
+        "chatgaiya": "পাসওয়ার্ডগান বেশি গুরা",
+        "sylheti": "পাসওয়ার্ডটা বাক্কা ছোট"
+      },
+      "body": {
+        "en": "Use at least 8 characters, with a letter and a number.",
+        "shuddho": "কমপক্ষে ৮ অক্ষর দাও — অক্ষর আর সংখ্যা মিলিয়ে।"
+      }
+    },
+    "auth.reset_sent": {
+      "critical": true,
+      "title": {
+        "en": "Check your email",
+        "shuddho": "ইমেইলটা দেখো",
+        "dhakaiya": "ইমেইলটা চেক করো তো!",
+        "chatgaiya": "ইমেইলগান চাই লও",
+        "sylheti": "ইমেইলটা দেখি লাও"
+      },
+      "body": {
+        "en": "We sent a link to {email}. Tap it to set a new password — it works for 1 hour.",
+        "shuddho": "{email}-এ একটা লিংক পাঠিয়েছি। লিংকে চাপ দিয়ে নতুন পাসওয়ার্ড দাও — লিংকটা ১ ঘণ্টা কাজ করবে।"
+      }
+    },
+    "auth.reset_expired": {
+      "critical": true,
+      "title": {
+        "en": "This link has expired",
+        "shuddho": "লিংকটার মেয়াদ শেষ",
+        "dhakaiya": "লিংকটা তো পুরান হইয়া গেছে",
+        "chatgaiya": "লিংকগানর মেয়াদ শেষ অই গেইয়ে",
+        "sylheti": "লিংকটার মেয়াদ শেষ অই গেছে"
+      },
+      "body": {
+        "en": "Reset links work for 1 hour. Ask for a new one — it takes a moment.",
+        "shuddho": "রিসেট লিংক ১ ঘণ্টা কাজ করে। নতুন একটা লিংক চাও — এক মিনিটও লাগবে না।"
+      }
+    },
+    "auth.password_changed": {
+      "critical": true,
+      "title": {
+        "en": "Password changed!",
+        "shuddho": "পাসওয়ার্ড বদলে গেছে!",
+        "dhakaiya": "পাসওয়ার্ড চেঞ্জ হইয়া গেছে!",
+        "chatgaiya": "পাসওয়ার্ড বদলি গেইয়ে!",
+        "sylheti": "পাসওয়ার্ড বদলি গেছে!"
+      },
+      "body": {
+        "en": "You’re logged in. Other devices were logged out for safety.",
+        "shuddho": "তুমি লগ ইন অবস্থায় আছো। নিরাপত্তার জন্য অন্য ডিভাইস থেকে লগ আউট করা হয়েছে।"
+      }
+    },
+    "auth.email_invalid": {
+      "critical": true,
+      "title": {
+        "en": "That email doesn’t look right",
+        "shuddho": "ইমেইলটা ঠিক মনে হচ্ছে না",
+        "dhakaiya": "ইমেইলটা কেমুন জানি লাগতাছে",
+        "chatgaiya": "ইমেইলগান ঠিক ন লাগের",
+        "sylheti": "ইমেইলটা ঠিক লাগের না"
+      },
+      "body": {
+        "en": "Check for typos — for example name@gmail.com",
+        "shuddho": "বানানটা মিলিয়ে দেখো — যেমন: name@gmail.com"
+      }
+    },
+    "auth.google_failed": {
+      "critical": true,
+      "title": {
+        "en": "Google sign-in didn’t finish",
+        "shuddho": "গুগল দিয়ে ঢোকা গেল না",
+        "dhakaiya": "গুগল একটু প্যাঁচ লাগাইছে",
+        "chatgaiya": "গুগলে এক্কানা ঝামেলা গইজ্জে",
+        "sylheti": "গুগলে একটু ঝামেলা করছে"
+      },
+      "body": {
+        "en": "Nothing was lost. Try again, or continue with email.",
+        "shuddho": "কিছুই হারায়নি। আবার চেষ্টা করো, নয়তো ইমেইল দিয়ে চালিয়ে যাও।"
+      }
+    },
+    "auth.name_prompt": {
+      "title": {
+        "en": "What should we call you?",
+        "shuddho": "তোমাকে কী নামে ডাকব?",
+        "dhakaiya": "তোমারে কী নামে ডাকুম?",
+        "chatgaiya": "তোঁয়ারে কী নামে ডাকিউম?",
+        "sylheti": "তোমারে কিতা নামে ডাকমু?"
+      }
+    },
+    "auth.welcome_new": {
+      "title": {
+        "en": "Welcome, {name}! 🎉",
+        "shuddho": "স্বাগতম, {name}! 🎉",
+        "dhakaiya": "আরে {name}, আসো আসো! 🎉",
+        "chatgaiya": "{name}, আঁরার লগে স্বাগতম! 🎉",
+        "sylheti": "{name}, আও আও, স্বাগতম! 🎉"
+      },
+      "body": {
+        "en": "Your account is ready. Let’s learn your first 5 idioms — it takes 3 minutes.",
+        "shuddho": "অ্যাকাউন্ট তৈরি। চলো প্রথম ৫টা ইডিয়ম শিখে ফেলি — লাগবে মাত্র ৩ মিনিট।",
+        "dhakaiya": "অ্যাকাউন্ট রেডি হইয়া গেছে। চলো, পয়লা ৫টা ইডিয়ম শিখা ফালাই — মাত্র ৩ মিনিটের কাম।",
+        "chatgaiya": "অ্যাকাউন্ট রেডি অই গেইয়ে। আইয়ো, পইল্যা ৫টা ইডিয়ম শিখি ফেলাই — খালি ৩ মিনিট লাগিবো।",
+        "sylheti": "অ্যাকাউন্ট রেডি অই গেছে। আও, পয়লা ৫টা ইডিয়ম হিকি লাই — খালি ৩ মিনিট লাগবো।"
+      }
+    },
+    "auth.welcome_back": {
+      "title": {
+        "en": "Welcome back, {name}!",
+        "shuddho": "আবার দেখা হলো, {name}!",
+        "dhakaiya": "কী খবর {name}, আবার আইসো দেখি!",
+        "chatgaiya": "{name}, কেন আছো? আবার আইস্যো, বালা লাগের!",
+        "sylheti": "{name}, কিতা খবর? আবার আইছো, বালা লাগের!"
+      }
+    },
+    "auth.logout_confirm": {
+      "critical": true,
+      "title": {
+        "en": "Log out?",
+        "shuddho": "লগ আউট করবে?",
+        "dhakaiya": "যাইবা গা নাকি?",
+        "chatgaiya": "চলি যাইবা নি?",
+        "sylheti": "যাইবায় নি?"
+      },
+      "body": {
+        "en": "Your progress is saved to your account. You can log back in any time.",
+        "shuddho": "তোমার সব অগ্রগতি অ্যাকাউন্টে সেভ আছে। যেকোনো সময় আবার ঢুকতে পারবে।"
+      }
+    },
+    "account.delete_confirm": {
+      "critical": true,
+      "title": {
+        "en": "Delete your account?",
+        "shuddho": "অ্যাকাউন্ট মুছে ফেলবে?",
+        "dhakaiya": "সত্যি সত্যি অ্যাকাউন্ট ডিলিট করবা?",
+        "chatgaiya": "হাছা হাছা অ্যাকাউন্ট মুছি ফেলাইবা?",
+        "sylheti": "হাছা হাছা অ্যাকাউন্ট মুছি দিবায়?"
+      },
+      "body": {
+        "en": "This permanently deletes your streak, XP, missions and certificates. It can’t be undone.",
+        "shuddho": "তোমার স্ট্রিক, XP, মিশন আর সার্টিফিকেট চিরতরে মুছে যাবে। এটা আর ফেরানো যাবে না।"
+      }
+    },
+    "home.greet": {
+      "title": {
+        "en": "Good evening,",
+        "shuddho": "শুভ সন্ধ্যা,",
+        "dhakaiya": "কী অবস্থা,",
+        "chatgaiya": "কেন আছো,",
+        "sylheti": "কিলা আছো,"
+      }
+    },
+    "home.goal_left": {
+      "title": {
+        "en": "{n} more to keep your {streak}-day streak",
+        "shuddho": "আর {n}টা করলেই {streak} দিনের স্ট্রিক টিকে থাকবে",
+        "dhakaiya": "আর {n}টা মারলেই {streak} দিনের স্ট্রিক সেফ",
+        "chatgaiya": "আর {n}টা গরিলে {streak} দিনর স্ট্রিক বাঁচি থাকিবো",
+        "sylheti": "আর {n}টা করলেউ {streak} দিনর স্ট্রিক বাচি থাকবো"
+      }
+    },
+    "home.goal_done": {
+      "title": {
+        "en": "Today’s goal done — see you tomorrow!",
+        "shuddho": "আজকের লক্ষ্য পূরণ — কাল আবার দেখা হবে!",
+        "dhakaiya": "আজকের টার্গেট কমপ্লিট — কাইলকা আবার দেখা হইবো!",
+        "chatgaiya": "আজিয়ার টার্গেট শেষ — কাইল আবার দেখা অইবো!",
+        "sylheti": "আইজর টার্গেট শেষ — কাইল আবার দেখা অইবো!"
+      }
+    },
+    "answer.correct": {
+      "title": {
+        "en": [
+          "Correct!",
+          "Nailed it!",
+          "Spot on!"
+        ],
+        "shuddho": [
+          "একদম ঠিক!",
+          "দারুণ!",
+          "চমৎকার!"
+        ],
+        "dhakaiya": [
+          "জোস হইছে!",
+          "ফাটায়া দিছো!",
+          "ঝাক্কাস!"
+        ],
+        "chatgaiya": [
+          "জব্বর অইয়ে!",
+          "এক্কেরে ঠিক!",
+          "বেশি বালা!"
+        ],
+        "sylheti": [
+          "বাক্কা বালা!",
+          "এক্কেবারে ঠিক!",
+          "ফাটাফাটি অইছে!"
+        ]
+      }
+    },
+    "answer.wrong": {
+      "title": {
+        "en": [
+          "Not quite",
+          "Almost!"
+        ],
+        "shuddho": [
+          "হলো না, সমস্যা নেই",
+          "প্রায় হয়ে গিয়েছিল!"
+        ],
+        "dhakaiya": [
+          "ধুর, মিস হইয়া গেলো!",
+          "আরেকটু হইলেই হইতো!"
+        ],
+        "chatgaiya": [
+          "ইবা ন অইলো, চিন্তা ন গরিও!",
+          "আর এক্কানা অইলে অই যাইতো!"
+        ],
+        "sylheti": [
+          "অইলো না, চিন্তা করিও না!",
+          "আর একটু অইলেউ অই যাইতো!"
+        ]
+      },
+      "body": {
+        "en": "No worries — this one comes back soon so you can nail it.",
+        "shuddho": "চিন্তা নেই — এটা কিছুক্ষণ পরে আবার আসবে।",
+        "dhakaiya": "ব্যাপার না — এইটা একটু পরে আবার আইবো, তখন মাইরা দিও।",
+        "chatgaiya": "অসুবিধা নাই — ইবা এক্কানা পরে আবার আইবো।",
+        "sylheti": "কোনো অসুবিধা নাই — ইটা একটু পরে আবার আইবো।"
+      }
+    },
+    "answer.combo": {
+      "title": {
+        "en": "{n} in a row! 🔥",
+        "shuddho": "টানা {n}টা ঠিক! 🔥",
+        "dhakaiya": "টানা {n}টা! আগুন 🔥",
+        "chatgaiya": "লাগাতার {n}টা! আগুন 🔥",
+        "sylheti": "টানা {n}টা! আগুন 🔥"
+      }
+    },
+    "srs.prompt": {
+      "title": {
+        "en": "How well did you remember it?",
+        "shuddho": "কতটা মনে ছিল?",
+        "dhakaiya": "কতখানি মনে আছিলো?",
+        "chatgaiya": "কতখানি মনত আছিল?",
+        "sylheti": "কতটুকু মনো আছিল?"
+      }
+    },
+    "practice.level_prompt": {
+      "title": {
+        "en": "Pick your level",
+        "shuddho": "কোন লেভেলে খেলবে?",
+        "dhakaiya": "কোন লেভেলে খেলবা?",
+        "chatgaiya": "কোন লেভেলত খেলিবা?",
+        "sylheti": "কোন লেভেলো খেলবায়?"
+      },
+      "body": {
+        "en": "You can change it before every session.",
+        "shuddho": "প্রতিবার শুরুর আগে বদলাতে পারবে।",
+        "dhakaiya": "প্রতিবার শুরুর আগে বদলাইতে পারবা।",
+        "chatgaiya": "প্রতিবার শুরুর আগে বদলাই পারিবা।",
+        "sylheti": "প্রতিবার শুরুর আগে বদলাইতে পারবায়।"
+      }
+    },
+    "practice.summary_great": {
+      "title": {
+        "en": "Great session!",
+        "shuddho": "দারুণ সেশন!",
+        "dhakaiya": "সেশন তো পুরা জোস!",
+        "chatgaiya": "জব্বর সেশন অইয়ে!",
+        "sylheti": "বাক্কা বালা সেশন!"
+      },
+      "body": {
+        "en": "You’re getting faster with idioms 💪",
+        "shuddho": "ইডিয়মে তুমি দিন দিন পাকা হচ্ছো 💪",
+        "dhakaiya": "ইডিয়মে তো দিন দিন পাক্কা খেলোয়াড় হইতাছো 💪",
+        "chatgaiya": "ইডিয়মত তুঁই দিন দিন পাক্কা অর 💪",
+        "sylheti": "ইডিয়মো তুমি দিন দিন পাক্কা অইরায় 💪"
+      }
+    },
+    "practice.summary_low": {
+      "title": {
+        "en": "Tough one — that’s how you learn",
+        "shuddho": "কঠিন ছিল — এভাবেই তো শেখা হয়",
+        "dhakaiya": "টাফ আছিলো — এমনেই তো মানুষ শিখে",
+        "chatgaiya": "কডিন আছিল — এনে এনেই মাইনষে শিখে",
+        "sylheti": "কঠিন আছিল — এমনেউ মানুষ হিকে"
+      },
+      "body": {
+        "en": "The ones you missed will come first next time.",
+        "shuddho": "যেগুলো ভুল হয়েছে, পরের বার সেগুলোই আগে আসবে।",
+        "dhakaiya": "যেগুলা ভুল হইছে, ঐগুলা পরেরবার আগে আইবো।",
+        "chatgaiya": "যিয়ান ভুল অইয়ে, হিয়ান পরের বার আগে আইবো।",
+        "sylheti": "যেগুইন ভুল অইছে, হেগুইন পরের বার আগে আইবো।"
+      }
+    },
+    "streak.kept": {
+      "title": {
+        "en": "{n}-day streak! Keep it going 🔥",
+        "shuddho": "{n} দিনের স্ট্রিক! এভাবেই চালিয়ে যাও 🔥",
+        "dhakaiya": "{n} দিন টানা! থামবা না কিন্তু 🔥",
+        "chatgaiya": "{n} দিন লাগাতার! থামিও না 🔥",
+        "sylheti": "{n} দিন টানা! থামিও না 🔥"
+      }
+    },
+    "streak.at_risk": {
+      "title": {
+        "en": "Your {n}-day streak is at risk!",
+        "shuddho": "তোমার {n} দিনের স্ট্রিক বিপদে!",
+        "dhakaiya": "ওই! {n} দিনের স্ট্রিক তো যাইতাছে গা!",
+        "chatgaiya": "{n} দিনর স্ট্রিক যাইবো গই!",
+        "sylheti": "{n} দিনর স্ট্রিক যারগি!"
+      },
+      "body": {
+        "en": "Just 3 minutes before midnight keeps it alive.",
+        "shuddho": "রাত ১২টার আগে মাত্র ৩ মিনিট দিলেই বেঁচে যাবে।",
+        "dhakaiya": "১২টার আগে খালি ৩ মিনিট দেও, বাঁইচা যাইবো।",
+        "chatgaiya": "রাইত ১২টার আগে খালি ৩ মিনিট দঅ, বাঁচি যাইবো।",
+        "sylheti": "রাইত ১২টার আগে খালি ৩ মিনিট দেও, বাচি যাইবো।"
+      }
+    },
+    "streak.lost": {
+      "title": {
+        "en": "Streak reset — start fresh today",
+        "shuddho": "স্ট্রিক আবার শূন্য থেকে — আজই নতুন শুরু",
+        "dhakaiya": "স্ট্রিক গেছে গা, ব্যাপার না — আইজকা থেইকা আবার",
+        "chatgaiya": "স্ট্রিক গেইয়েগই, অসুবিধা নাই — আজিয়া তুন আবার শুরু",
+        "sylheti": "স্ট্রিক গেছেগি, অসুবিধা নাই — আইজ থাকি আবার শুরু"
+      }
+    },
+    "mission.joined": {
+      "title": {
+        "en": "You’re in! Day 1 starts now",
+        "shuddho": "তুমি যোগ দিয়েছো! প্রথম দিন শুরু",
+        "dhakaiya": "ঢুইকা পড়ছো! পয়লা দিন শুরু",
+        "chatgaiya": "ঢুকি গেইয়ো! পইল্যা দিন শুরু",
+        "sylheti": "ঢুকি গেছো! পয়লা দিন শুরু"
+      }
+    },
+    "mission.day_done": {
+      "title": {
+        "en": "Day {day} complete!",
+        "shuddho": "দিন {day} সম্পূর্ণ!",
+        "dhakaiya": "দিন {day} খতম! জোস!",
+        "chatgaiya": "দিন {day} শেষ, জব্বর!",
+        "sylheti": "দিন {day} শেষ, বাক্কা বালা!"
+      },
+      "body": {
+        "en": "Day {next} unlocks tomorrow at 12:00 AM. Rest well!",
+        "shuddho": "দিন {next} খুলবে কাল রাত ১২টায়। এখন একটু বিশ্রাম নাও!",
+        "dhakaiya": "দিন {next} খুলবো কাইল রাইত ১২টায়। এহন একটু রেস্ট লও!",
+        "chatgaiya": "দিন {next} খুলিবো কাইল রাইত ১২টাত। অহন এক্কানা জিরাও!",
+        "sylheti": "দিন {next} খুলবো কাইল রাইত ১২টায়। অখন একটু জিরাও!"
+      }
+    },
+    "mission.complete": {
+      "title": {
+        "en": "Mission complete! 🏆",
+        "shuddho": "মিশন সম্পূর্ণ! 🏆",
+        "dhakaiya": "মিশন কমপ্লিট! তুমি তো পুরা বস 🏆",
+        "chatgaiya": "মিশন শেষ! তুঁই তো এক্কেরে ওস্তাদ 🏆",
+        "sylheti": "মিশন শেষ! তুমি তো এক্কেবারে উস্তাদ 🏆"
+      },
+      "body": {
+        "en": "You finished every day. Your certificate is ready.",
+        "shuddho": "সবগুলো দিন শেষ করেছো। তোমার সার্টিফিকেট তৈরি।",
+        "dhakaiya": "সবগুলা দিন শেষ করছো। সার্টিফিকেট রেডি।",
+        "chatgaiya": "বেক্কুন দিন শেষ গইজ্জো। সার্টিফিকেট রেডি।",
+        "sylheti": "হকল দিন শেষ করছো। সার্টিফিকেট রেডি।"
+      }
+    },
+    "mission.grace_used": {
+      "critical": true,
+      "title": {
+        "en": "You missed a day — we used a grace day",
+        "shuddho": "একদিন বাদ গেছে — একটা ছাড়ের দিন কাজে লাগল",
+        "dhakaiya": "কাইলকা মিস গেছে, ব্যাপার না — একটা ছাড়ের দিন খরচ হইলো",
+        "chatgaiya": "কাইল মিস গইজ্জো, অসুবিধা নাই — এক্কান ছাড়র দিন খরচ অইয়ে",
+        "sylheti": "কাইল মিস করছো, অসুবিধা নাই — একটা ছাড়র দিন খরচ অইছে"
+      },
+      "body": {
+        "en": "Grace days left: {left}. Today’s tasks are open.",
+        "shuddho": "আর {left}টা ছাড়ের দিন বাকি। আজকের কাজ খোলা আছে।"
+      }
+    },
+    "mission.failed": {
+      "critical": true,
+      "title": {
+        "en": "This mission ended",
+        "shuddho": "এই মিশনটা শেষ হয়ে গেছে",
+        "dhakaiya": "মিশনটা এইবার হইলো না",
+        "chatgaiya": "মিশনগান এইবার ন অইলো",
+        "sylheti": "মিশনটা ইবার অইলো না"
+      },
+      "body": {
+        "en": "You missed more days than the grace days allow. Restart any time — your XP stays.",
+        "shuddho": "ছাড়ের দিনের চেয়ে বেশি দিন বাদ গেছে। যেকোনো সময় আবার শুরু করতে পারবে — XP থেকে যাবে।"
+      }
+    },
+    "share.caption_copied": {
+      "critical": true,
+      "title": {
+        "en": "Caption copied",
+        "shuddho": "ক্যাপশন কপি হয়েছে",
+        "dhakaiya": "ক্যাপশন কপি হইয়া গেছে",
+        "chatgaiya": "ক্যাপশন কপি অই গেইয়ে",
+        "sylheti": "ক্যাপশন কপি অই গেছে"
+      },
+      "body": {
+        "en": "Facebook doesn’t let apps fill in your post. Tap and hold the text box, then tap Paste.",
+        "shuddho": "Facebook অ্যাপকে নিজে থেকে লেখা বসাতে দেয় না। লেখার ঘরে চেপে ধরে Paste চাপো।"
+      }
+    },
+    "share.done": {
+      "title": {
+        "en": "Shared! 🎉",
+        "shuddho": "শেয়ার হয়ে গেছে! 🎉",
+        "dhakaiya": "শেয়ার হইয়া গেছে, জোস! 🎉",
+        "chatgaiya": "শেয়ার অই গেইয়ে! 🎉",
+        "sylheti": "শেয়ার অই গেছে! 🎉"
+      },
+      "body": {
+        "en": "Anyone with the link can check that your certificate is real.",
+        "shuddho": "লিংক যার কাছে আছে, সে-ই দেখতে পারবে সার্টিফিকেটটা আসল।",
+        "dhakaiya": "লিংকে ঢুকলেই সবাই দেখবো সার্টিফিকেটটা আসল।",
+        "chatgaiya": "লিংকত ঢুকিলেই বেয়াগ্গুনে দেইখবো সার্টিফিকেট আসল।",
+        "sylheti": "লিংকো গেলেই হকলে দেখবা সার্টিফিকেট আসল।"
+      }
+    },
+    "certificate.not_found": {
+      "critical": true,
+      "title": {
+        "en": "We couldn’t find this certificate",
+        "shuddho": "এই সার্টিফিকেট খুঁজে পাইনি"
+      },
+      "body": {
+        "en": "Check the ID for typos. IDs look like PI-7K2X-91. If someone sent you this, ask them for the link from the app.",
+        "shuddho": "আইডিতে কোনো ভুল আছে কিনা দেখো। আইডি দেখতে এমন: PI-7K2X-91। কেউ পাঠিয়ে থাকলে তার কাছে অ্যাপ থেকে লিংকটা চাও।"
+      }
+    },
+    "exam.submit_confirm": {
+      "critical": true,
+      "title": {
+        "en": "Submit exam?",
+        "shuddho": "পরীক্ষা জমা দেবে?",
+        "dhakaiya": "জমা দিয়া দিবা?",
+        "chatgaiya": "জমা দি দিবা নি?",
+        "sylheti": "জমা দিলাইবায় নি?"
+      },
+      "body": {
+        "en": "You answered {answered} of {total}. Unanswered questions count as wrong.",
+        "shuddho": "{total}টার মধ্যে {answered}টার উত্তর দিয়েছো। বাকিগুলো ভুল ধরা হবে।"
+      }
+    },
+    "exam.time_low": {
+      "title": {
+        "en": "{min} minutes left!",
+        "shuddho": "আর মাত্র {min} মিনিট!",
+        "dhakaiya": "খালি {min} মিনিট বাকি, জলদি!",
+        "chatgaiya": "আর খালি {min} মিনিট, তাড়াতাড়ি গরো!",
+        "sylheti": "আর খালি {min} মিনিট, জলদি করো!"
+      }
+    },
+    "exam.expired": {
+      "critical": true,
+      "title": {
+        "en": "Time’s up",
+        "shuddho": "সময় শেষ",
+        "dhakaiya": "টাইম শেষ!",
+        "chatgaiya": "টাইম শেষ অই গেইয়ে!",
+        "sylheti": "টাইম শেষ অই গেছে!"
+      },
+      "body": {
+        "en": "Your answers were saved and submitted automatically.",
+        "shuddho": "তোমার উত্তরগুলো সেভ হয়ে নিজে থেকেই জমা হয়ে গেছে।"
+      }
+    },
+    "exam.passed": {
+      "title": {
+        "en": "Passed with {score}%! 🎉",
+        "shuddho": "{score}% পেয়ে পাস! 🎉",
+        "dhakaiya": "{score}% মাইরা পাস! 🎉",
+        "chatgaiya": "{score}% পাই পাস গইজ্জো! 🎉",
+        "sylheti": "{score}% পাইয়া পাস করছো! 🎉"
+      }
+    },
+    "exam.failed": {
+      "critical": true,
+      "title": {
+        "en": "{score}% — not a pass this time",
+        "shuddho": "{score}% — এবার হলো না",
+        "dhakaiya": "{score}% — এইবার হইলো না, পরেরবার ফাটাইবা",
+        "chatgaiya": "{score}% — এইবার ন অইলো, পরের বার অইবো",
+        "sylheti": "{score}% — ইবার অইলো না, পরের বার অইবো"
+      },
+      "body": {
+        "en": "You need {pass}% to pass. Review the wrong ones and try again — exams are free.",
+        "shuddho": "পাস করতে {pass}% লাগে। ভুলগুলো দেখে আবার দাও — পরীক্ষা পুরো ফ্রি।"
+      }
+    },
+    "error.offline": {
+      "critical": true,
+      "title": {
+        "en": "You’re offline",
+        "shuddho": "ইন্টারনেট নেই",
+        "dhakaiya": "নেট তো গেছে গা!",
+        "chatgaiya": "নেট নাই দে!",
+        "sylheti": "নেট গেছেগি!"
+      },
+      "body": {
+        "en": "Check Wi-Fi or mobile data. Your answers are saved on this phone and will sync when you’re back online.",
+        "shuddho": "ওয়াই-ফাই বা মোবাইল ডেটা দেখো। তোমার উত্তর ফোনেই সেভ আছে, নেট এলে নিজে থেকেই সিঙ্ক হবে।"
+      }
+    },
+    "error.server": {
+      "critical": true,
+      "title": {
+        "en": "Something went wrong on our side",
+        "shuddho": "আমাদের দিকে একটা সমস্যা হয়েছে",
+        "dhakaiya": "সার্ভারে একটু গিট্টু লাগছে",
+        "chatgaiya": "আঁরার সার্ভারত এক্কানা গণ্ডগোল অইয়ে",
+        "sylheti": "আমরার সার্ভারো একটু গণ্ডগোল অইছে"
+      },
+      "body": {
+        "en": "It’s not your fault. Try again in a minute.",
+        "shuddho": "তোমার কোনো দোষ নেই। এক মিনিট পরে আবার চেষ্টা করো।"
+      }
+    },
+    "error.timeout": {
+      "critical": true,
+      "title": {
+        "en": "This is taking too long",
+        "shuddho": "অনেক সময় লাগছে",
+        "dhakaiya": "লোড হইতে ম্যালা টাইম লাগতাছে",
+        "chatgaiya": "বউত টাইম লাগের",
+        "sylheti": "বাক্কা টাইম লাগের"
+      },
+      "body": {
+        "en": "Your connection seems slow. Tap to try again.",
+        "shuddho": "নেট একটু ধীর মনে হচ্ছে। আবার চেষ্টা করতে চাপো।"
+      }
+    },
+    "error.session_expired": {
+      "critical": true,
+      "title": {
+        "en": "Please log in again",
+        "shuddho": "আরেকবার লগ ইন করো",
+        "dhakaiya": "আরেকবার লগইন করা লাগবো",
+        "chatgaiya": "আরেকবার লগইন গরা লাগিবো",
+        "sylheti": "আরেকবার লগইন করা লাগবো"
+      },
+      "body": {
+        "en": "For your safety we signed you out. Your progress is safe.",
+        "shuddho": "নিরাপত্তার জন্য তোমাকে লগ আউট করা হয়েছে। তোমার অগ্রগতি নিরাপদে আছে।"
+      }
+    },
+    "error.save_failed": {
+      "critical": true,
+      "title": {
+        "en": "Couldn’t save that",
+        "shuddho": "সেভ করা গেল না",
+        "dhakaiya": "সেভ হইলো না রে!",
+        "chatgaiya": "সেভ ন অইলো!",
+        "sylheti": "সেভ অইলো না!"
+      },
+      "body": {
+        "en": "We’ll keep trying automatically. Please keep the app open for a moment.",
+        "shuddho": "আমরা নিজে থেকে আবার চেষ্টা করছি। একটু অ্যাপটা খোলা রাখো।"
+      }
+    },
+    "error.not_found": {
+      "critical": true,
+      "title": {
+        "en": "We couldn’t find that",
+        "shuddho": "এটা খুঁজে পাওয়া গেল না",
+        "dhakaiya": "এইটা তো খুঁইজা পাইলাম না",
+        "chatgaiya": "ইবা তো বিচারি ন পাইলাম",
+        "sylheti": "ইটা তো বিছরাইয়া পাইলাম না"
+      },
+      "body": {
+        "en": "It may have been moved or removed.",
+        "shuddho": "হয়তো সরানো বা মুছে ফেলা হয়েছে।"
+      }
+    },
+    "error.rate_limited": {
+      "critical": true,
+      "title": {
+        "en": "Slow down a little",
+        "shuddho": "একটু ধীরে",
+        "dhakaiya": "আস্তে, আস্তে!",
+        "chatgaiya": "এক্কানা আস্তে!",
+        "sylheti": "একটু আস্তে!"
+      },
+      "body": {
+        "en": "Too many requests. Try again in a few seconds.",
+        "shuddho": "একসাথে অনেক অনুরোধ এসেছে। কয়েক সেকেন্ড পরে আবার চেষ্টা করো।"
+      }
+    },
+    "error.generic": {
+      "critical": true,
+      "title": {
+        "en": "Hmm, that didn’t work",
+        "shuddho": "উফ্‌, কাজটা হলো না",
+        "dhakaiya": "ধুর, কামটা হইলো না",
+        "chatgaiya": "কামগান ন অইলো",
+        "sylheti": "কামটা অইলো না"
+      },
+      "body": {
+        "en": "Try again. If it keeps happening, tell us from Settings → Help.",
+        "shuddho": "আবার চেষ্টা করো। বারবার হলে সেটিংস → সাহায্য থেকে আমাদের জানাও।"
+      }
+    },
+    "empty.saved": {
+      "title": {
+        "en": "Nothing saved yet",
+        "shuddho": "এখনো কিছু সেভ করোনি",
+        "dhakaiya": "এহনো কিছু সেভ করো নাই",
+        "chatgaiya": "অহনো কিছু সেভ ন গরো",
+        "sylheti": "অখনো কুনতা সেভ করছো না"
+      },
+      "body": {
+        "en": "Tap 🔖 on any idiom to keep it here.",
+        "shuddho": "যেকোনো ইডিয়মে 🔖 চাপো, এখানে জমা থাকবে।",
+        "dhakaiya": "যেকোনো ইডিয়মে 🔖 চাপ দেও, এইখানে জমা থাকবো।",
+        "chatgaiya": "যিয়ান বালা লাগে, 🔖 চাপি দঅ — ইয়ানে থাকিবো।",
+        "sylheti": "যেটা বালা লাগে, 🔖 চাপি দেও — ইখানো থাকবো।"
+      }
+    },
+    "empty.due": {
+      "title": {
+        "en": "All caught up! 🎉",
+        "shuddho": "সব রিভিউ শেষ! 🎉",
+        "dhakaiya": "সব রিভিউ ক্লিয়ার! 🎉",
+        "chatgaiya": "বেক্কুন রিভিউ শেষ! 🎉",
+        "sylheti": "হকল রিভিউ শেষ! 🎉"
+      },
+      "body": {
+        "en": "No reviews due right now. Learn something new?",
+        "shuddho": "এখন কোনো রিভিউ বাকি নেই। নতুন কিছু শিখবে?",
+        "dhakaiya": "এহন কিছু বাকি নাই। নতুন কিছু শিখবা?",
+        "chatgaiya": "অহন কিছু বাকি নাই। নয়া কিছু শিখিবা নি?",
+        "sylheti": "অখন কুনতা বাকি নাই। নয়া কিছু হিকবায় নি?"
+      }
+    },
+    "empty.search": {
+      "title": {
+        "en": "No match for “{q}”",
+        "shuddho": "“{q}” পাওয়া গেল না",
+        "dhakaiya": "“{q}” তো পাইলাম না",
+        "chatgaiya": "“{q}” বিচারি ন পাইলাম",
+        "sylheti": "“{q}” বিছরাইয়া পাইলাম না"
+      },
+      "body": {
+        "en": "Try fewer words, or search in Bangla.",
+        "shuddho": "কম শব্দে খোঁজো, নয়তো বাংলায় লিখে দেখো।"
+      }
+    },
+    "empty.missions": {
+      "title": {
+        "en": "No mission yet",
+        "shuddho": "এখনো কোনো মিশন নেই",
+        "dhakaiya": "এহনো কোনো মিশন নাই",
+        "chatgaiya": "অহনো কোনো মিশন নাই",
+        "sylheti": "অখনো কোনো মিশন নাই"
+      },
+      "body": {
+        "en": "Join a free 7-day mission and build a daily habit.",
+        "shuddho": "একটা ফ্রি ৭ দিনের মিশনে যোগ দাও — রোজ শেখার অভ্যাস হয়ে যাবে।"
+      }
+    },
+    "push.daily_reminder": {
+      "title": {
+        "en": "Time for today’s idioms ⏰",
+        "shuddho": "আজকের ইডিয়মের সময় হয়েছে ⏰",
+        "dhakaiya": "ইডিয়মের টাইম হইয়া গেছে ⏰",
+        "chatgaiya": "ইডিয়মর টাইম অই গেইয়ে ⏰",
+        "sylheti": "ইডিয়মর টাইম অই গেছে ⏰"
+      },
+      "body": {
+        "en": "3 minutes now, a bigger vocabulary tomorrow.",
+        "shuddho": "এখন মাত্র ৩ মিনিট — কাল তুমি আরেকটু এগিয়ে।",
+        "dhakaiya": "খালি ৩ মিনিট, চলো মাইরা দেই।",
+        "chatgaiya": "খালি ৩ মিনিট, আইয়ো শিখি ফেলাই।",
+        "sylheti": "খালি ৩ মিনিট, আও হিকি লাই।"
+      }
+    },
+    "push.mission_unlock": {
+      "title": {
+        "en": "Day {day} is open!",
+        "shuddho": "দিন {day} খুলে গেছে!",
+        "dhakaiya": "দিন {day} খুইলা গেছে!",
+        "chatgaiya": "দিন {day} খুলি গেইয়ে!",
+        "sylheti": "দিন {day} খুলি গেছে!"
+      },
+      "body": {
+        "en": "Your new tasks are ready.",
+        "shuddho": "তোমার নতুন কাজ রেডি।",
+        "dhakaiya": "নতুন কাম রেডি, আসো।",
+        "chatgaiya": "নয়া কাম রেডি, আইয়ো।",
+        "sylheti": "নয়া কাম রেডি, আও।"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "phrase-idioms",
+  "private": true,
+  "packageManager": "pnpm@11.18.0",
+  "scripts": {
+    "dev:api": "pnpm --filter @phrase/api dev",
+    "dev:web": "pnpm --filter @phrase/web dev",
+    "db:migrate": "pnpm --filter @phrase/db migrate",
+    "db:seed": "pnpm --filter @phrase/db seed",
+    "db:studio": "pnpm --filter @phrase/db studio",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:api": "vitest run --project api",
+    "test:watch": "vitest --project unit",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test:e2e:web": "node tests/e2e/flows/web.e2e.mjs",
+    "test:e2e:mobile": "node tests/e2e/flows/mobile.e2e.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.6.3",
+    "vitest": "^3.2.7"
+  }
+}
