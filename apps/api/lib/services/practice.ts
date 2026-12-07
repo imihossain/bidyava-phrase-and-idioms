@@ -8,6 +8,7 @@ import {
   accuracy,
   buildPracticeSet,
   chooseQuestion,
+  computeAdaptiveLevel,
   hintFor,
   isAnswerCorrect,
   levelFromXp,
@@ -22,6 +23,7 @@ import {
   trackLangs,
   xpLevelInfo,
   type Candidate,
+  type ConcretePracticeLevel,
   type LevelRule,
   type PracticeLevel,
 } from "@phrase/core";
@@ -56,8 +58,8 @@ interface Plan {
 
 const rngFor = (sessionId: string, questionId: string) => seededRng(`${sessionId}:${questionId}`);
 
-function sessionRule(s: Pick<PracticeSession, "mode" | "level">): LevelRule {
-  return ruleFor(s.mode, s.level);
+function sessionRule(s: Pick<PracticeSession, "mode" | "level">, activeLevel?: PracticeLevel | null): LevelRule {
+  return ruleFor(s.mode, activeLevel ?? s.level);
 }
 
 async function sessionIsCards(s: Pick<PracticeSession, "mode" | "userMissionTaskId">) {
@@ -75,8 +77,10 @@ async function planGeneral(user: User, body: Body): Promise<Plan> {
   const mode = body.mode;
   const track = body.track ?? user.preferredTrack;
   const level: PracticeLevel | null = mode === "REVIEW" ? null : (body.level ?? user.practiceLevel);
-  const rule = ruleFor(mode, level);
+  const effectiveLevel: PracticeLevel | null = level === "AUTO" ? "MEDIUM" : level;
+  const rule = ruleFor(mode, effectiveLevel);
   const count = body.count ?? Math.min(50, Math.max(1, user.dailyGoal));
+  const pickCount = level === "AUTO" ? 1 : count;
   const langs = trackLangs(track);
   const category = body.category ? await prisma.category.findUnique({ where: { slug: body.category } }) : null;
   if (body.category && !category) throw errors.notFound("Category");
@@ -98,7 +102,7 @@ async function planGeneral(user: User, body: Body): Promise<Plan> {
       ? []
       : await prisma.item.findMany({ where: { ...itemWhere, difficulty: { in: rule.difficulties } }, select: { id: true, lang: true } });
   const fresh = shuffle(freshRows.filter((i) => !seenIds.has(i.id))).map((i) => ({ itemId: i.id, lang: i.lang }));
-  const candidates = buildPracticeSet({ mode, track, count, due, fresh, extra });
+  const candidates = buildPracticeSet({ mode, track, count: pickCount, due, fresh, extra });
   return { mode, track, level, cards: mode === "FLASHCARD", count, candidates, userMissionTaskId: null };
 }
 
@@ -177,7 +181,7 @@ async function pickQuestions(plan: Plan): Promise<QuestionRow[]> {
     const avail = (byItem.get(c.itemId) ?? []).filter((q) => !used.has(q.id));
     const choice = chooseQuestion(
       avail.map((q) => ({ id: q.id, type: q.type, bridge: isBridge(q) })),
-      { mode: plan.cards ? "FLASHCARD" : plan.mode === "MISSION" ? "QUIZ" : plan.mode, level: plan.level, track: plan.track, allowMatch: !matchUsed },
+      { mode: plan.cards ? "FLASHCARD" : plan.mode === "MISSION" ? "QUIZ" : plan.mode, level: plan.level === "AUTO" ? "MEDIUM" : plan.level, track: plan.track, allowMatch: !matchUsed },
     );
     if (!choice) continue;
     const q = avail.find((x) => x.id === choice.id)!;
@@ -194,7 +198,7 @@ export async function startPractice(user: User, body: Body): Promise<api.Practic
   if (questions.length === 0) {
     throw errors.conflict(plan.mode === "REVIEW" ? "Nothing is due for review right now" : "No questions available for this selection");
   }
-  if (body.level && body.mode !== "REVIEW" && body.mode !== "MISSION" && body.level !== user.practiceLevel) {
+  if (body.level && body.level !== "AUTO" && body.mode !== "REVIEW" && body.mode !== "MISSION" && body.level !== user.practiceLevel) {
     await prisma.user.update({ where: { id: user.id }, data: { practiceLevel: body.level } });
   }
   const s = await prisma.practiceSession.create({
@@ -205,19 +209,18 @@ export async function startPractice(user: User, body: Body): Promise<api.Practic
       level: plan.level,
       userMissionTaskId: plan.userMissionTaskId,
       questionIds: questions.map((q) => q.id),
-      totalQuestions: questions.length,
+      totalQuestions: plan.level === "AUTO" ? plan.count : questions.length,
     },
   });
-  return sessionResponse(s, questions, plan.cards, []);
+  return sessionResponse(s, questions, plan.cards, [], plan.level === "AUTO" ? "MEDIUM" : plan.level);
 }
 
-async function sessionResponse(
-  s: PracticeSession,
+async function formatPracticeQuestions(
+  sessionId: string,
   questions: QuestionRow[],
+  rule: LevelRule,
   cards: boolean,
-  answeredQuestionIds: string[],
-): Promise<api.PracticeSessionResponse> {
-  const rule = sessionRule(s);
+): Promise<api.PracticeQuestion[]> {
   const itemIds = [...new Set(questions.map((q) => q.itemId).filter((x): x is string => !!x))];
   const cardItems = cards
     ? await prisma.item.findMany({
@@ -226,30 +229,43 @@ async function sessionResponse(
       })
     : [];
   const cardById = new Map(cardItems.map((i) => [i.id, i]));
+  return questions.map((q) => {
+    const ci = q.itemId ? cardById.get(q.itemId) : undefined;
+    return {
+      ...questionPublic(q, { optionCount: rule.optionCount, fillBlankChips: rule.fillBlankChips, hint: rule.hint }, rngFor(sessionId, q.id)),
+      itemId: q.itemId,
+      card: ci
+        ? {
+            item: { ...itemRef(ci), type: ci.type, difficulty: ci.difficulty },
+            example: ci.examples[0] ? { id: ci.examples[0].id, sentence: ci.examples[0].sentence, translation: ci.examples[0].translation } : null,
+            equivalent: ci.equivalents[0] ? itemRef(ci.equivalents[0].equivalent) : null,
+          }
+        : null,
+    };
+  });
+}
+
+async function sessionResponse(
+  s: PracticeSession,
+  questions: QuestionRow[],
+  cards: boolean,
+  answeredQuestionIds: string[],
+  activeLevel: PracticeLevel | null = s.level,
+): Promise<api.PracticeSessionResponse> {
+  const rule = sessionRule(s, activeLevel);
   return {
     sessionId: s.id,
     mode: s.mode,
     track: s.track,
     level: s.level,
+    currentLevel: activeLevel,
     hintPolicy: rule.hint,
     timeLimitSec: cards ? null : rule.timerSec,
-    xpPerCorrect: practiceAnswerXp(s.level, true),
+    xpPerCorrect: practiceAnswerXp(activeLevel, true),
+    totalQuestions: s.totalQuestions,
     userMissionTaskId: s.userMissionTaskId,
     startedAt: s.startedAt.toISOString(),
-    questions: questions.map((q) => {
-      const ci = q.itemId ? cardById.get(q.itemId) : undefined;
-      return {
-        ...questionPublic(q, { optionCount: rule.optionCount, fillBlankChips: rule.fillBlankChips, hint: rule.hint }, rngFor(s.id, q.id)),
-        itemId: q.itemId,
-        card: ci
-          ? {
-              item: { ...itemRef(ci), type: ci.type, difficulty: ci.difficulty },
-              example: ci.examples[0] ? { id: ci.examples[0].id, sentence: ci.examples[0].sentence, translation: ci.examples[0].translation } : null,
-              equivalent: ci.equivalents[0] ? itemRef(ci.equivalents[0].equivalent) : null,
-            }
-          : null,
-      };
-    }),
+    questions: await formatPracticeQuestions(s.id, questions, rule, cards),
     answeredQuestionIds,
   };
 }
@@ -265,7 +281,67 @@ export async function getPractice(user: User, id: string): Promise<api.PracticeS
   const rows = await prisma.question.findMany({ where: { id: { in: s.questionIds } }, include: QUESTION_INCLUDE });
   const byId = new Map(rows.map((q) => [q.id, q]));
   const ordered = s.questionIds.map((qid) => byId.get(qid)).filter((q): q is QuestionRow => !!q);
-  return sessionResponse(s, ordered, await sessionIsCards(s), s.answers.map((a) => a.questionId));
+  const activeLevel = s.level === "AUTO" ? computeAdaptiveLevel(s.answers.map((a) => a.isCorrect)) : s.level;
+  return sessionResponse(s, ordered, await sessionIsCards(s), s.answers.map((a) => a.questionId), activeLevel);
+}
+
+async function pickNextAutoQuestion(
+  user: User,
+  s: PracticeSession,
+  nextLevel: ConcretePracticeLevel,
+  cards: boolean,
+): Promise<QuestionRow | null> {
+  const rule = ruleFor(s.mode, nextLevel);
+  const langs = trackLangs(s.track);
+  const usedQuestions = new Set(s.questionIds);
+  const prevRows = await prisma.question.findMany({
+    where: { id: { in: s.questionIds } },
+    select: { itemId: true, type: true },
+  });
+  const usedItems = new Set(prevRows.map((r) => r.itemId).filter((x): x is string => !!x));
+  const matchUsed = prevRows.some((r) => r.type === "MATCH");
+  const itemWhere = { status: "PUBLISHED" as const, lang: { in: langs } };
+  const now = new Date();
+
+  const progress = await prisma.userItemProgress.findMany({
+    where: { userId: user.id, item: itemWhere },
+    include: { item: { select: { lang: true, difficulty: true } } },
+    orderBy: { dueAt: "asc" },
+  });
+  const seenIds = new Set(progress.filter((p) => p.status !== "NEW").map((p) => p.itemId));
+  const due = progress.filter((p) => p.status !== "NEW" && p.dueAt <= now && !usedItems.has(p.itemId)).map((p) => ({ itemId: p.itemId, lang: p.item.lang }));
+  const extra = shuffle(
+    progress.filter((p) => p.status !== "NEW" && p.dueAt > now && rule.difficulties.includes(p.item.difficulty) && !usedItems.has(p.itemId)),
+  ).map((p) => ({ itemId: p.itemId, lang: p.item.lang }));
+  const freshRows = await prisma.item.findMany({
+    where: { ...itemWhere, difficulty: { in: rule.difficulties } },
+    select: { id: true, lang: true },
+  });
+  const fresh = shuffle(freshRows.filter((i) => !seenIds.has(i.id) && !usedItems.has(i.id))).map((i) => ({ itemId: i.id, lang: i.lang }));
+  const candidates = buildPracticeSet({ mode: s.mode, track: s.track, count: 5, due, fresh, extra });
+  const candidateIds = candidates.length > 0 ? candidates.map((c) => c.itemId) : freshRows.map((i) => i.id);
+  if (candidateIds.length === 0) return null;
+
+  const qRows = await prisma.question.findMany({
+    where: { itemId: { in: candidateIds }, status: "PUBLISHED", id: { notIn: [...usedQuestions] } },
+    include: QUESTION_INCLUDE,
+  });
+  const byItem = new Map<string, QuestionRow[]>();
+  for (const q of qRows) {
+    if (!q.itemId || !q.item) continue;
+    if (s.track !== "MIXED" && q.lang !== q.item.lang) continue;
+    if (cards && (q.type === "MATCH" || isBridge(q))) continue;
+    byItem.set(q.itemId, [...(byItem.get(q.itemId) ?? []), q]);
+  }
+  for (const itemId of candidateIds) {
+    const avail = byItem.get(itemId) ?? [];
+    const choice = chooseQuestion(
+      avail.map((q) => ({ id: q.id, type: q.type, bridge: isBridge(q) })),
+      { mode: cards ? "FLASHCARD" : s.mode === "MISSION" ? "QUIZ" : s.mode, level: nextLevel, track: s.track, allowMatch: !matchUsed },
+    );
+    if (choice) return avail.find((x) => x.id === choice.id) ?? null;
+  }
+  return qRows[0] ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -279,7 +355,8 @@ export async function answerPractice(user: User, id: string, body: api.AnswerPra
   if (s.answers.some((a) => a.questionId === body.questionId)) throw errors.conflict("Already answered");
   const q = await prisma.question.findUniqueOrThrow({ where: { id: body.questionId }, include: QUESTION_INCLUDE });
   const cards = await sessionIsCards(s);
-  const rule = sessionRule(s);
+  const activeLevel = s.level === "AUTO" ? computeAdaptiveLevel(s.answers.map((a) => a.isCorrect)) : s.level;
+  const rule = sessionRule(s, activeLevel);
 
   let isCorrect: boolean;
   let quality: number;
@@ -291,7 +368,7 @@ export async function answerPractice(user: User, id: string, body: api.AnswerPra
     if (!cards && rule.timerSec && body.timeMs != null && body.timeMs > rule.timerSec * 1000 + 2000) isCorrect = false; // timed out
     quality = quizQuality(isCorrect, body.timeMs);
   }
-  const xp = practiceAnswerXp(s.level, isCorrect);
+  const xp = practiceAnswerXp(activeLevel, isCorrect);
   const now = new Date();
 
   const result = await prisma.$transaction(async (tx) => {
@@ -351,6 +428,29 @@ export async function answerPractice(user: User, id: string, body: api.AnswerPra
   });
 
   const reveal = answerReveal(q);
+  let autoFields: Pick<api.AnswerPracticeResponse, "nextQuestion" | "currentLevel" | "hintPolicy" | "timeLimitSec" | "xpPerCorrect"> = {};
+  if (s.level === "AUTO") {
+    const nextLevel = computeAdaptiveLevel([...s.answers.map((a) => a.isCorrect), isCorrect]);
+    const nextRule = ruleFor(s.mode, nextLevel);
+    let nextQuestion: api.PracticeQuestion | null = null;
+    if (s.questionIds.length < s.totalQuestions) {
+      const nextRow = await pickNextAutoQuestion(user, s, nextLevel, cards);
+      if (nextRow) {
+        await prisma.practiceSession.update({
+          where: { id: s.id },
+          data: { questionIds: { push: nextRow.id } },
+        });
+        [nextQuestion] = await formatPracticeQuestions(s.id, [nextRow], nextRule, cards);
+      }
+    }
+    autoFields = {
+      nextQuestion,
+      currentLevel: nextLevel,
+      hintPolicy: nextRule.hint,
+      timeLimitSec: cards ? null : nextRule.timerSec,
+      xpPerCorrect: practiceAnswerXp(nextLevel, true),
+    };
+  }
   return {
     questionId: q.id,
     isCorrect,
@@ -365,6 +465,7 @@ export async function answerPractice(user: User, id: string, body: api.AnswerPra
     session: { answered: s.answers.length + 1, correct: result.sess.correctCount, total: s.totalQuestions, xpEarned: result.sess.xpEarned },
     goal: result.goal,
     missionTask: result.missionTask,
+    ...autoFields,
   };
 }
 

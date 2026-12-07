@@ -89,7 +89,7 @@ export function useI18n(): Ctx {
 // ---- shared labels --------------------------------------------------------------------------
 export const TRACK_LABEL: Record<Track, [string, string]> = { ENGLISH: ["English", "ইংলিশ"], BANGLA: ["Bangla", "বাংলা"], MIXED: ["Mixed", "মিক্সড"] };
 export const DIFF_LABEL: Record<Difficulty, [string, string]> = { BEGINNER: ["Beginner", "নতুন"], INTERMEDIATE: ["Intermediate", "মাঝারি"], ADVANCED: ["Advanced", "দক্ষ"] };
-export const LEVEL_LABEL: Record<PracticeLevel, [string, string]> = { EASY: ["Easy", "সহজ"], MEDIUM: ["Medium", "মাঝারি"], HARD: ["Hard", "কঠিন"] };
+export const LEVEL_LABEL: Record<PracticeLevel, [string, string]> = { EASY: ["Easy", "সহজ"], MEDIUM: ["Medium", "মাঝারি"], HARD: ["Hard", "কঠিন"], AUTO: ["Auto", "অটো"] };
 export const STATUS_LABEL: Record<string, [string, string, string]> = {
   NEW: ["New", "নতুন", "gray"], LEARNING: ["Learning", "শিখছি", "warn"], REVIEW: ["Review", "রিভিউ", "warn"], MASTERED: ["Mastered", "আয়ত্তে", "ok"],
 };

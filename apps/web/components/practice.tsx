@@ -7,13 +7,14 @@ import { Icon } from "./icon";
 import { LEVEL_LABEL, useI18n } from "@/lib/i18n";
 
 export const LEVELS: { id: PracticeLevel; en: string; bn: string; shortEn: string; shortBn: string; xp: number }[] = [
+  { id: "AUTO", en: "Starts Medium · upgrades on 2 right, downgrades on wrong", bn: "মাঝারি থেকে শুরু · পরপর ২টা সঠিক হলে কঠিন, ভুল হলে সহজ", shortEn: "adapts to your answers", shortBn: "উত্তর অনুযায়ী লেভেল বদলায়", xp: 2 },
   { id: "EASY", en: "Starter idioms · 3 options · Bangla hint always on", bn: "শুরুর ইডিয়ম · ৩টা অপশন · বাংলা ইঙ্গিত সাথে থাকে", shortEn: "3 options · hint always on", shortBn: "৩টা অপশন · ইঙ্গিত সবসময়", xp: 1 },
   { id: "MEDIUM", en: "Familiar + new mixed · 4 options · hint after a miss", bn: "চেনা + নতুন মিলিয়ে · ৪টা অপশন · ভুল হলে ইঙ্গিত", shortEn: "4 options · hint after a miss", shortBn: "৪টা অপশন · ভুল হলে ইঙ্গিত", xp: 2 },
   { id: "HARD", en: "Hard idioms · close options · no hints · 20 seconds", bn: "কঠিন ইডিয়ম · কাছাকাছি অপশন · ইঙ্গিত নেই · ২০ সেকেন্ড", shortEn: "close options · no hints · 20s", shortBn: "ইঙ্গিত নেই · ২০ সেকেন্ড", xp: 3 },
 ];
 
-export const LEVEL_ART = { EASY: "levelEasy", MEDIUM: "levelMedium", HARD: "levelHard" } as const;
-export const GAUGE_ART = { EASY: "gaugeEasy", MEDIUM: "gaugeMedium", HARD: "gaugeHard" } as const;
+export const LEVEL_ART = { EASY: "levelEasy", MEDIUM: "levelMedium", HARD: "levelHard", AUTO: "levelMedium" } as const;
+export const GAUGE_ART = { EASY: "gaugeEasy", MEDIUM: "gaugeMedium", HARD: "gaugeHard", AUTO: "gaugeMedium" } as const;
 
 export function LevelChip({ level }: { level: PracticeLevel | null }) {
   const { t } = useI18n();

@@ -86,6 +86,7 @@ export default function Settings() {
   ));
   if (open === "practiceLevel") content = sheet(t("Practice level", "প্র্যাকটিস লেভেল"), (
     <Options<PracticeLevel> value={u.practiceLevel} onPick={(v) => save({ practiceLevel: v })} options={[
+      { id: "AUTO", label: t(...LEVEL_LABEL.AUTO), cap: t("Adapts up/down as you answer", "উত্তর অনুযায়ী লেভেল বদলায়") },
       { id: "EASY", label: t(...LEVEL_LABEL.EASY), cap: t("Multiple choice with hints", "হিন্ট সহ অপশন থেকে বাছাই") },
       { id: "MEDIUM", label: t(...LEVEL_LABEL.MEDIUM), cap: t("Mixed question types", "নানা রকম প্রশ্ন") },
       { id: "HARD", label: t(...LEVEL_LABEL.HARD), cap: t("Type the answer, no hints", "উত্তর টাইপ করো, হিন্ট নেই") },

@@ -442,9 +442,9 @@ export function Confetti() {
   );
 }
 
-/** level card art: sprout (easy), bolt (medium), mountain + flag (hard) */
+/** level card art: sprout (easy), bolt (medium), mountain + flag (hard), adaptive gauge (auto) */
 export function LevelArt({ level, size = 52 }: { level: LevelKey; size?: number }) {
-  const bg = level === "EASY" ? "#C8F0DE" : level === "MEDIUM" ? "#FFDDBF" : "#FFD3D9";
+  const bg = level === "EASY" ? "#C8F0DE" : level === "MEDIUM" ? "#FFDDBF" : level === "AUTO" ? "#DFDCFF" : "#FFD3D9";
   const t = useLoop(2600);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.05 * Math.sin(t.value * Math.PI) }] }));
   return (
@@ -460,6 +460,11 @@ export function LevelArt({ level, size = 52 }: { level: LevelKey; size?: number 
             </>
           ) : level === "MEDIUM" ? (
             <Path d="M29 8 15 29h10l-3 15 15-22H27z" fill="#FF9500" stroke="#E07800" strokeWidth={1.5} strokeLinejoin="round" />
+          ) : level === "AUTO" ? (
+            <>
+              <Path d="M18 36V14M18 14l-6 6M18 14l6 6" stroke="#5856D6" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d="M34 16v22M34 38l-6-6M34 38l6-6" stroke="#8E8CE8" strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" />
+            </>
           ) : (
             <>
               <Path d="M6 42 20 18l7 11 5-7 14 20z" fill="#FF6A5F" />

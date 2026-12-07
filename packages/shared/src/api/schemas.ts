@@ -494,10 +494,14 @@ export const PracticeSessionResponse = z.object({
   mode: PracticeMode,
   track: Track,
   level: PracticeLevel.nullable(),
+  /** active concrete level for AUTO sessions (EASY | MEDIUM | HARD) */
+  currentLevel: PracticeLevel.nullable().optional(),
   hintPolicy: HintPolicy,
   /** seconds per question (HARD = 20), null = no timer */
   timeLimitSec: z.number().int().nullable(),
   xpPerCorrect: z.number().int(),
+  /** total planned questions (useful when AUTO serves 1 question at a time) */
+  totalQuestions: z.number().int().optional(),
   userMissionTaskId: Id.nullable(),
   startedAt: Iso,
   questions: z.array(PracticeQuestion),
@@ -561,6 +565,12 @@ export const AnswerPracticeResponse = z.object({
   session: z.object({ answered: z.number().int(), correct: z.number().int(), total: z.number().int(), xpEarned: z.number().int() }),
   goal: DailyGoal,
   missionTask: TaskProgress.nullable(),
+  /** AUTO sessions: next adaptive question and its active level settings */
+  nextQuestion: PracticeQuestion.nullable().optional(),
+  currentLevel: PracticeLevel.nullable().optional(),
+  hintPolicy: HintPolicy.optional(),
+  timeLimitSec: z.number().int().nullable().optional(),
+  xpPerCorrect: z.number().int().optional(),
 });
 export type AnswerPracticeResponse = z.infer<typeof AnswerPracticeResponse>;
 

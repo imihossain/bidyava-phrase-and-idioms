@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GradableOption } from "./grading";
-import { LEVEL_RULES, REVIEW_RULE, accuracy, buildPracticeSet, chooseQuestion, hintFor, interleaveByLang, levelForDifficulty, presentOptions, ruleFor, type Candidate } from "./practice";
+import { LEVEL_RULES, REVIEW_RULE, accuracy, buildPracticeSet, chooseQuestion, computeAdaptiveLevel, hintFor, interleaveByLang, levelForDifficulty, presentOptions, ruleFor, stepPracticeLevel, type Candidate } from "./practice";
 import { seededRng } from "./random";
 
 const opt = (id: string, isCorrect = false, sortOrder = 0, matchKey: string | null = null): GradableOption => ({ id, text: `t-${id}`, isCorrect, matchKey, sortOrder });
@@ -142,5 +142,30 @@ describe("buildPracticeSet", () => {
   it("accuracy", () => {
     expect(accuracy(2, 3)).toBe(67);
     expect(accuracy(0, 0)).toBe(0);
+  });
+});
+
+describe("AUTO adaptive level", () => {
+  it("starts at MEDIUM", () => {
+    expect(computeAdaptiveLevel([])).toBe("MEDIUM");
+  });
+  it("upgrades after 2 correct in a row and caps at HARD", () => {
+    expect(computeAdaptiveLevel([true])).toBe("MEDIUM");
+    expect(computeAdaptiveLevel([true, true])).toBe("HARD");
+    expect(computeAdaptiveLevel([true, true, true, true])).toBe("HARD");
+  });
+  it("downgrades on 1 wrong and floors at EASY", () => {
+    expect(computeAdaptiveLevel([false])).toBe("EASY");
+    expect(computeAdaptiveLevel([false, false])).toBe("EASY");
+    expect(computeAdaptiveLevel([true, true, false])).toBe("MEDIUM");
+  });
+  it("resets streak on wrong answer before upgrading again", () => {
+    expect(computeAdaptiveLevel([true, false, true])).toBe("EASY");
+    expect(computeAdaptiveLevel([true, false, true, true])).toBe("MEDIUM");
+  });
+  it("stepPracticeLevel clamps within EASY..HARD", () => {
+    expect(stepPracticeLevel("EASY", -1)).toBe("EASY");
+    expect(stepPracticeLevel("EASY", 1)).toBe("MEDIUM");
+    expect(stepPracticeLevel("HARD", 1)).toBe("HARD");
   });
 });

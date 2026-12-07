@@ -69,11 +69,12 @@ export const TRACK_COLOR: Record<TrackKey, { fg: string; bg: string; grad: Gradi
   MIXED: { fg: C.mix, bg: C.mix50, grad: "purple", pastel: C.lav },
 };
 
-export type LevelKey = "EASY" | "MEDIUM" | "HARD";
+export type LevelKey = "EASY" | "MEDIUM" | "HARD" | "AUTO";
 export const LEVEL_COLOR: Record<LevelKey, { fg: string; bg: string; card: string; art: string }> = {
   EASY: { fg: "#0C7A5E", bg: "#DFF6EC", card: C.mint, art: "#C8F0DE" },
   MEDIUM: { fg: "#B35300", bg: "#FFEBDC", card: C.peach, art: "#FFDDBF" },
   HARD: { fg: "#C9261C", bg: "#FFE5EA", card: C.rose, art: "#FFD3D9" },
+  AUTO: { fg: "#5856D6", bg: "#ECEBFF", card: C.lav, art: "#DFDCFF" },
 };
 
 export const HEAT = ["#E5E5EA", "#BDEBD9", "#6FD2AE", "#1FA884", "#087A60"] as const;

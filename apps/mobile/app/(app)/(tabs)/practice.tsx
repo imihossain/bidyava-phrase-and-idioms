@@ -11,7 +11,8 @@ import type { PracticeLevel, PracticeMode, Track } from "../../../lib/api/types"
 import { useApp, useT } from "../../../lib/app";
 import { C, levelColorOf, shadow, type GradientName } from "../../../lib/theme";
 
-const LEVELS: { id: PracticeLevel; xp: number; en: string; bn: string; short: [string, string] }[] = [
+const LEVELS: { id: PracticeLevel; xp: number; xpText?: [string, string]; en: string; bn: string; short: [string, string] }[] = [
+  { id: "AUTO", xp: 2, xpText: ["+1–3 XP", "+১–৩ XP"], en: "Starts Medium · upgrades on 2 right, downgrades on wrong", bn: "মাঝারি থেকে শুরু · পরপর ২টা সঠিক হলে কঠিন, ভুল হলে সহজ", short: ["adapts to your answers", "উত্তর অনুযায়ী লেভেল বদলায়"] },
   { id: "EASY", xp: 1, en: "Starter idioms · 3 options · Bangla hint shown", bn: "শুরুর ইডিয়ম · ৩টা অপশন · বাংলা ইঙ্গিত সাথে থাকে", short: ["3 options · hint always", "৩টা অপশন · হিন্ট সবসময়"] },
   { id: "MEDIUM", xp: 2, en: "Familiar + new · 4 options · hint after a miss", bn: "চেনা + নতুন মিলিয়ে · ৪টা অপশন · ভুল হলে ইঙ্গিত", short: ["4 options · hint after a miss", "৪টা অপশন · ভুল করলে হিন্ট"] },
   { id: "HARD", xp: 3, en: "Hard idioms · close options · no hint · 20 seconds", bn: "কঠিন ইডিয়ম · কাছাকাছি অপশন · ইঙ্গিত নেই · ২০ সেকেন্ড", short: ["close options · 20 s timer", "কাছাকাছি অপশন · ২০ সেকেন্ড"] },
@@ -23,7 +24,7 @@ const MODES: { id: PracticeMode; icon: IconName; grad: GradientName; en: [string
 ];
 const COUNTS = [5, 10, 15, 20];
 const TRACKS: Track[] = ["MIXED", "ENGLISH", "BANGLA"];
-const isLevel = (x: unknown): x is PracticeLevel => x === "EASY" || x === "MEDIUM" || x === "HARD";
+const isLevel = (x: unknown): x is PracticeLevel => x === "EASY" || x === "MEDIUM" || x === "HARD" || x === "AUTO";
 const isTrack = (x: unknown): x is Track => x === "MIXED" || x === "ENGLISH" || x === "BANGLA";
 
 export default function PracticeSetup() {
@@ -106,7 +107,7 @@ export default function PracticeSetup() {
                 <Txt size={16} w="700">
                   {t("Level", "লেভেল")}
                 </Txt>
-                <Txt v="cap">{`${t(...L.short)} · +${n(L.xp)} XP`}</Txt>
+                <Txt v="cap">{`${t(...L.short)} · ${L.xpText ? t(...L.xpText) : `+${n(L.xp)} XP`}`}</Txt>
               </View>
             }
             right={<LevelChip level={level} label={t(...levelLabel(level))} />}
@@ -158,7 +159,7 @@ export default function PracticeSetup() {
                 </Txt>
               </View>
               <Txt size={14} w="700" color={levelColorOf(l.id).fg}>
-                +{n(l.xp)} XP
+                {l.xpText ? t(...l.xpText) : `+${n(l.xp)} XP`}
               </Txt>
             </Pressable>
           );

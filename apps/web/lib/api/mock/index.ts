@@ -381,7 +381,7 @@ function leaderboard(kind: "exam" | "xp", total: number, limit = 20, marks = 30)
 // Practice
 // ---------------------------------------------------------------------------
 const LEVEL_CFG: Record<PracticeLevel, { hint: "ALWAYS" | "AFTER_WRONG" | "NEVER"; time: number | null; xp: number }> = {
-  EASY: { hint: "ALWAYS", time: null, xp: 1 }, MEDIUM: { hint: "AFTER_WRONG", time: null, xp: 2 }, HARD: { hint: "NEVER", time: 20, xp: 3 },
+  EASY: { hint: "ALWAYS", time: null, xp: 1 }, MEDIUM: { hint: "AFTER_WRONG", time: null, xp: 2 }, HARD: { hint: "NEVER", time: 20, xp: 3 }, AUTO: { hint: "AFTER_WRONG", time: null, xp: 2 },
 };
 function practiceView(ses: MockSession): PracticeSessionResponse {
   const lv = ses.level ?? "MEDIUM";

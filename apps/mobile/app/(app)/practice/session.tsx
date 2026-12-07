@@ -292,7 +292,7 @@ export default function PracticeSession() {
   }, []);
 
   const q = s?.questions?.[i];
-  const total = s?.questions?.length ?? 0;
+  const total = s?.totalQuestions ?? s?.questions?.length ?? 0;
   const flash = !!q?.card;
 
   // reset per question + HARD timer
@@ -330,6 +330,18 @@ export default function PracticeSession() {
       },
       {
         onSuccess: (r) => {
+          setS((prev) => {
+            if (!prev) return prev;
+            const hasNext = r.nextQuestion && !prev.questions.some((x) => x.id === r.nextQuestion!.id);
+            return {
+              ...prev,
+              ...(r.currentLevel !== undefined ? { currentLevel: r.currentLevel } : {}),
+              ...(r.hintPolicy !== undefined ? { hintPolicy: r.hintPolicy } : {}),
+              ...(r.timeLimitSec !== undefined ? { timeLimitSec: r.timeLimitSec } : {}),
+              ...(r.xpPerCorrect !== undefined ? { xpPerCorrect: r.xpPerCorrect } : {}),
+              questions: hasNext ? [...prev.questions, r.nextQuestion!] : prev.questions,
+            };
+          });
           setCombo((c) => (r.isCorrect ? c + 1 : 0));
           if (!r.isCorrect) setWrongOnce(true);
           if (rating) next();
@@ -373,7 +385,7 @@ export default function PracticeSession() {
       </View>
     );
 
-  const lvl: PracticeLevel = s.level ?? "MEDIUM";
+  const lvl: PracticeLevel = (s.level === "AUTO" ? s.currentLevel : s.level) ?? "MEDIUM";
   const showHint = s.hintPolicy === "ALWAYS" || (s.hintPolicy === "AFTER_WRONG" && (wrongOnce || q.type === "FILL_BLANK"));
   const review: QReview | null = res ? { isCorrect: res.isCorrect, correctOptionId: res.correctOptionId, correctMatches: res.correctMatches } : null;
   const last = i + 1 >= total;
@@ -436,7 +448,14 @@ export default function PracticeSession() {
           <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24, gap: 14 }} showsVerticalScrollIndicator={false}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               {s.track === "MIXED" ? <Tag label={t("Mixed", "মিক্সড")} kind="mix" /> : langTag(q.lang, t)}
-              {s.level ? <LevelChip level={lvl} label={t(...levelLabel(lvl))} /> : <Tag label={t("Review", "রিভিউ")} kind="warn" />}
+              {s.level ? (
+                <LevelChip
+                  level={s.level === "AUTO" ? "AUTO" : lvl}
+                  label={s.level === "AUTO" ? t(`Auto · ${levelLabel(lvl)[0]}`, `অটো · ${levelLabel(lvl)[1]}`) : t(...levelLabel(lvl))}
+                />
+              ) : (
+                <Tag label={t("Review", "রিভিউ")} kind="warn" />
+              )}
               <Txt size={14} color={C.ink3} style={{ flexShrink: 1 }}>
                 {bn ? q.instructionBn : q.instructionEn}
               </Txt>

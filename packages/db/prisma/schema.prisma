@@ -57,10 +57,12 @@ enum Difficulty {
 // EASY   → BEGINNER items, 3 options, Bangla hint shown, no timer, +1 XP per correct
 // MEDIUM → BEGINNER + INTERMEDIATE, 4 options, hint after a miss, +2 XP
 // HARD   → INTERMEDIATE + ADVANCED, close distractors, no hints, more FILL_BLANK / MCQ_REVERSE, 20 s per question, +3 XP
+// AUTO   → starts at MEDIUM, upgrades after 2 correct in a row, downgrades on 1 wrong
 enum PracticeLevel {
   EASY
   MEDIUM
   HARD
+  AUTO
 }
 
 enum ContentStatus {

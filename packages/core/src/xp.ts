@@ -1,8 +1,8 @@
 /** XP table and level curve — docs/PLAN.md §6.5. */
-import type { PracticeLevel } from "./practice";
+import type { ConcretePracticeLevel, PracticeLevel } from "./practice";
 
 export const XP = {
-  correct: { EASY: 1, MEDIUM: 2, HARD: 3 } as Record<PracticeLevel, number>,
+  correct: { EASY: 1, MEDIUM: 2, HARD: 3 } as Record<ConcretePracticeLevel, number>,
   reviewCorrect: 2,
   sessionFinish: 5,
   examPassBonus: 20,
@@ -41,7 +41,8 @@ export function xpLevelInfo(xp: number): XpLevelInfo {
 /** XP for one correct practice answer. Review mode (level null) gives +2. */
 export function practiceAnswerXp(level: PracticeLevel | null | undefined, isCorrect: boolean): number {
   if (!isCorrect) return 0;
-  return level ? XP.correct[level] : XP.reviewCorrect;
+  if (!level || level === "AUTO") return XP.reviewCorrect;
+  return XP.correct[level];
 }
 
 /** +⌊score% / 10⌋, +20 if passed for the first time. */

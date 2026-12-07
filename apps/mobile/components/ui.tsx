@@ -786,10 +786,19 @@ export function Select({ on, onPress, children, style }: { on?: boolean; onPress
 // Level bits (lvlchip, meter)
 // ---------------------------------------------------------------------------------------------
 
-export const LEVEL_LABEL: Record<LevelKey, [string, string]> = { EASY: ["Easy", "সহজ"], MEDIUM: ["Medium", "মাঝারি"], HARD: ["Hard", "কঠিন"] };
+export const LEVEL_LABEL: Record<LevelKey, [string, string]> = { EASY: ["Easy", "সহজ"], MEDIUM: ["Medium", "মাঝারি"], HARD: ["Hard", "কঠিন"], AUTO: ["Auto", "অটো"] };
 /** [en, bn] label of a practice level; unknown → Medium */
 export const levelLabel = (l: string | null | undefined): [string, string] => LEVEL_LABEL[l as LevelKey] ?? LEVEL_LABEL.MEDIUM;
 export function Meter({ level, size = 1 }: { level: LevelKey; size?: number }) {
+  if (level === "AUTO") {
+    return (
+      <View style={{ flexDirection: "row", gap: 3 * size, alignItems: "flex-end", height: 22 * size }}>
+        {[11, 20, 14].map((h, i) => (
+          <View key={i} style={{ width: 6 * size, height: h * size, borderRadius: 2, backgroundColor: i === 1 ? "#5856D6" : "#8E8CE8" }} />
+        ))}
+      </View>
+    );
+  }
   const n = level === "EASY" ? 1 : level === "MEDIUM" ? 2 : 3;
   const col = level === "EASY" ? "#1FA884" : level === "MEDIUM" ? "#FF9500" : "#FF3B30";
   return (

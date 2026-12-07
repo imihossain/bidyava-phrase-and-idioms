@@ -6,7 +6,8 @@ import { pickWeighted, shuffle, type Rng } from "./random";
 import type { Lang, Track } from "./track";
 import { trackLangs } from "./track";
 
-export type PracticeLevel = "EASY" | "MEDIUM" | "HARD";
+export type ConcretePracticeLevel = "EASY" | "MEDIUM" | "HARD";
+export type PracticeLevel = ConcretePracticeLevel | "AUTO";
 export type PracticeMode = "FLASHCARD" | "QUIZ" | "REVIEW" | "MISSION";
 export type Difficulty = "BEGINNER" | "INTERMEDIATE" | "ADVANCED";
 export type HintPolicy = "ALWAYS" | "AFTER_WRONG" | "NEVER";
@@ -24,7 +25,7 @@ export interface LevelRule {
   typeWeights: Record<QuestionType, number>;
 }
 
-export const LEVEL_RULES: Record<PracticeLevel, LevelRule> = {
+export const LEVEL_RULES: Record<ConcretePracticeLevel, LevelRule> = {
   EASY: {
     difficulties: ["BEGINNER"],
     optionCount: 3,
@@ -67,12 +68,45 @@ export const REVIEW_RULE: LevelRule = {
 export const DEFAULT_PRACTICE_LEVEL: PracticeLevel = "MEDIUM";
 
 /** Mission tasks use the mission's own difficulty. */
-export function levelForDifficulty(d: Difficulty): PracticeLevel {
+export function levelForDifficulty(d: Difficulty): ConcretePracticeLevel {
   return d === "BEGINNER" ? "EASY" : d === "INTERMEDIATE" ? "MEDIUM" : "HARD";
+}
+
+const LEVEL_ORDER: readonly ConcretePracticeLevel[] = ["EASY", "MEDIUM", "HARD"];
+
+export function stepPracticeLevel(level: ConcretePracticeLevel, delta: -1 | 1): ConcretePracticeLevel {
+  const idx = LEVEL_ORDER.indexOf(level);
+  const nextIdx = Math.max(0, Math.min(LEVEL_ORDER.length - 1, idx + delta));
+  return LEVEL_ORDER[nextIdx];
+}
+
+/**
+ * Adaptive AUTO level progression:
+ * - Starts at MEDIUM.
+ * - 2 correct answers in a row upgrades (EASY -> MEDIUM -> HARD) and resets the streak.
+ * - 1 wrong answer downgrades (HARD -> MEDIUM -> EASY) and resets the streak.
+ */
+export function computeAdaptiveLevel(answers: readonly boolean[], start: ConcretePracticeLevel = "MEDIUM"): ConcretePracticeLevel {
+  let level: ConcretePracticeLevel = start;
+  let streak = 0;
+  for (const ok of answers) {
+    if (ok) {
+      streak += 1;
+      if (streak >= 2) {
+        level = stepPracticeLevel(level, 1);
+        streak = 0;
+      }
+    } else {
+      streak = 0;
+      level = stepPracticeLevel(level, -1);
+    }
+  }
+  return level;
 }
 
 export function ruleFor(mode: PracticeMode, level: PracticeLevel | null | undefined): LevelRule {
   if (mode === "REVIEW" || !level) return REVIEW_RULE;
+  if (level === "AUTO") return LEVEL_RULES.MEDIUM;
   return LEVEL_RULES[level];
 }
 

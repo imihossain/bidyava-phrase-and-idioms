@@ -143,7 +143,7 @@ export default function Settings() {
             setPick({
               title: t("Practice level", "প্র্যাকটিসের লেভেল"),
               value: pLevel,
-              items: (["EASY", "MEDIUM", "HARD"] as PracticeLevel[]).map((id) => ({ id, label: L(LEVEL_LABEL[id]) })),
+              items: (["AUTO", "EASY", "MEDIUM", "HARD"] as PracticeLevel[]).map((id) => ({ id, label: L(LEVEL_LABEL[id]) })),
               apply: (id) => save({ practiceLevel: id as PracticeLevel }),
             })
           }

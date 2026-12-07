@@ -70,11 +70,32 @@ const catBySlug = new Map(CATEGORIES.map((c) => [c.slug, c]));
 const TRACK_LANGS: Record<T.Track, T.Lang[]> = { ENGLISH: ["EN"], BANGLA: ["BN"], MIXED: ["EN", "BN"] };
 const DIFF_ORDER: T.Difficulty[] = ["BEGINNER", "INTERMEDIATE", "ADVANCED"];
 
-const LEVELS: Record<T.PracticeLevel, { options: number; hint: T.HintPolicy; timer: number | null; xp: number; diffs: T.Difficulty[] }> = {
+type ConcreteLevel = "EASY" | "MEDIUM" | "HARD";
+
+const LEVELS: Record<ConcreteLevel, { options: number; hint: T.HintPolicy; timer: number | null; xp: number; diffs: T.Difficulty[] }> = {
   EASY: { options: 3, hint: "ALWAYS", timer: null, xp: 1, diffs: ["BEGINNER"] },
   MEDIUM: { options: 4, hint: "AFTER_WRONG", timer: null, xp: 2, diffs: ["BEGINNER", "INTERMEDIATE"] },
   HARD: { options: 4, hint: "NEVER", timer: 20, xp: 3, diffs: ["INTERMEDIATE", "ADVANCED"] },
 };
+
+const LEVEL_ORDER: readonly ConcreteLevel[] = ["EASY", "MEDIUM", "HARD"];
+function computeAdaptiveLevel(answers: readonly boolean[]): ConcreteLevel {
+  let lv: ConcreteLevel = "MEDIUM";
+  let streak = 0;
+  for (const ok of answers) {
+    if (ok) {
+      streak += 1;
+      if (streak >= 2) {
+        lv = LEVEL_ORDER[Math.min(LEVEL_ORDER.length - 1, LEVEL_ORDER.indexOf(lv) + 1)];
+        streak = 0;
+      }
+    } else {
+      streak = 0;
+      lv = LEVEL_ORDER[Math.max(0, LEVEL_ORDER.indexOf(lv) - 1)];
+    }
+  }
+  return lv;
+}
 
 // ---------------------------------------------------------------------------------------------
 // state
@@ -108,6 +129,8 @@ interface Session {
   mode: T.PracticeMode;
   track: T.Track;
   level: T.PracticeLevel | null;
+  category?: string;
+  totalQuestions: number;
   hint: T.HintPolicy;
   timer: number | null;
   xpPer: number;
@@ -501,7 +524,7 @@ function hintFor(item: MockItem, type: T.QuestionType, policy: T.HintPolicy): st
   return item.lang === "EN" ? ex.translation : ex.sentence.replace(item.text, "…");
 }
 
-function makeQuestion(item: MockItem, type: T.QuestionType, level: T.PracticeLevel, policy: T.HintPolicy, rand: () => number, track: T.Track): { q: T.QuestionPublic; key: AnswerKey } {
+function makeQuestion(item: MockItem, type: T.QuestionType, level: ConcreteLevel, policy: T.HintPolicy, rand: () => number, track: T.Track): { q: T.QuestionPublic; key: AnswerKey } {
   const cfg = LEVELS[level];
   const id = nextId("q");
   const optCount = cfg.options;
@@ -577,7 +600,7 @@ function makeQuestion(item: MockItem, type: T.QuestionType, level: T.PracticeLev
   };
 }
 
-function typeMix(level: T.PracticeLevel | null, n: number, rand: () => number): T.QuestionType[] {
+function typeMix(level: ConcreteLevel | null, n: number, rand: () => number): T.QuestionType[] {
   const weights: [T.QuestionType, number][] =
     level === "HARD"
       ? [["MCQ_MEANING", 3], ["MCQ_REVERSE", 3], ["FILL_BLANK", 3], ["TRUE_FALSE", 1], ["MATCH", 1]]
@@ -860,6 +883,32 @@ function seedAttempts(st: State) {
 // the API
 // ---------------------------------------------------------------------------------------------
 
+function buildMockQuestion(item: MockItem, type: T.QuestionType, level: ConcreteLevel, hint: T.HintPolicy, flash: boolean, track: T.Track, rand: () => number): { question: T.PracticeQuestion; key: AnswerKey } {
+  if (flash) {
+    const id = nextId("q");
+    const eq = item.equivalent ? itemBySlug.get(item.equivalent) : undefined;
+    const ex = item.examples[0];
+    return {
+      question: {
+        id, type: "MCQ_MEANING", lang: item.lang, instructionEn: "How well did you remember it?", instructionBn: "কতটা মনে ছিল?", prompt: item.text,
+        options: [], match: null, hint: null, itemId: item.id,
+        card: { item: { ...itemRef(item), type: item.type, difficulty: item.difficulty }, example: ex ? { id: `${item.id}_ex0`, sentence: ex.sentence, translation: ex.translation } : null, equivalent: eq ? itemRef(eq) : null },
+      },
+      key: { type: "MCQ_MEANING", itemId: item.id, correctOptionId: null, correctAnswer: item.meaningBn, correctMatches: null, explanation: null, hint: null, difficulty: item.difficulty },
+    };
+  }
+  const { q, key } = makeQuestion(item, type, level, hint, rand, track);
+  return { question: { ...q, itemId: item.id, card: null }, key };
+}
+
+function pickMockPool(track: T.Track, diffs: T.Difficulty[], category?: string, usedItemIds?: Set<string>): MockItem[] {
+  const langs = TRACK_LANGS[track];
+  let pool = ITEMS.filter((i) => langs.includes(i.lang) && diffs.includes(i.difficulty) && (!category || i.category === category) && !usedItemIds?.has(i.id));
+  if (!pool.length) pool = ITEMS.filter((i) => langs.includes(i.lang) && diffs.includes(i.difficulty) && (!category || i.category === category));
+  if (!pool.length) pool = ITEMS.filter((i) => langs.includes(i.lang));
+  return interleave(track, shuffle(pool));
+}
+
 export const mockApi: Api = {
   // ---- auth -----------------------------------------------------------------------------------
   async signUp(b) {
@@ -1040,9 +1089,11 @@ export const mockApi: Api = {
     const track: T.Track = mission?.track ?? b.track ?? st.user.track;
     const level: T.PracticeLevel | null = b.mode === "REVIEW" ? null : b.mode === "MISSION" ? (mission?.difficulty === "ADVANCED" ? "HARD" : mission?.difficulty === "BEGINNER" ? "EASY" : "MEDIUM") : (b.level ?? st.user.practiceLevel);
     if (b.level && (b.mode === "QUIZ" || b.mode === "FLASHCARD")) st.user.practiceLevel = b.level;
-    const cfg = LEVELS[level ?? "MEDIUM"];
+    const concrete: ConcreteLevel = level === "AUTO" ? "MEDIUM" : (level ?? "MEDIUM");
+    const cfg = LEVELS[concrete];
     const hint: T.HintPolicy = level ? cfg.hint : "AFTER_WRONG";
     const count = b.count ?? (f ? Math.max(1, f.task.targetCount - f.task.progress) : st.user.dailyGoal);
+    const pickCount = level === "AUTO" ? 1 : count;
     const langs = TRACK_LANGS[track];
     const rand = Math.random;
     let pool: MockItem[];
@@ -1056,34 +1107,22 @@ export const mockApi: Api = {
     }
     if (!pool.length) pool = ITEMS.filter((i) => langs.includes(i.lang));
     pool = interleave(track, shuffle(pool));
-    const items = Array.from({ length: count }, (_, k) => pool[k % pool.length]);
+    const items = Array.from({ length: pickCount }, (_, k) => pool[k % pool.length]);
     const session: Session = {
-      id: nextId("ps"), mode: b.mode, track, level, hint, timer: level === "HARD" && b.mode !== "FLASHCARD" ? 20 : null, xpPer: level ? cfg.xp : 2,
+      id: nextId("ps"), mode: b.mode, track, level, category: b.category, totalQuestions: count, hint, timer: concrete === "HARD" && b.mode !== "FLASHCARD" ? 20 : null, xpPer: level ? cfg.xp : 2,
       taskId: b.userMissionTaskId ?? null, startedAt: Date.now(), questions: [], keys: new Map(), answers: new Map(),
     };
     const flash = b.mode === "FLASHCARD" || f?.task.type === "LEARN_ITEMS";
-    const types = typeMix(level, items.length, rand);
+    const types = typeMix(level ? concrete : null, items.length, rand);
     items.forEach((item, k) => {
-      if (flash) {
-        const id = nextId("q");
-        const eq = item.equivalent ? itemBySlug.get(item.equivalent) : undefined;
-        const ex = item.examples[0];
-        session.questions.push({
-          id, type: "MCQ_MEANING", lang: item.lang, instructionEn: "How well did you remember it?", instructionBn: "কতটা মনে ছিল?", prompt: item.text,
-          options: [], match: null, hint: null, itemId: item.id,
-          card: { item: { ...itemRef(item), type: item.type, difficulty: item.difficulty }, example: ex ? { id: `${item.id}_ex0`, sentence: ex.sentence, translation: ex.translation } : null, equivalent: eq ? itemRef(eq) : null },
-        });
-        session.keys.set(id, { type: "MCQ_MEANING", itemId: item.id, correctOptionId: null, correctAnswer: item.meaningBn, correctMatches: null, explanation: null, hint: null, difficulty: item.difficulty });
-        return;
-      }
-      const { q, key } = makeQuestion(item, types[k], level ?? "MEDIUM", hint, rand, track);
-      session.questions.push({ ...q, itemId: item.id, card: null });
-      session.keys.set(q.id, key);
+      const { question, key } = buildMockQuestion(item, types[k], concrete, hint, flash, track, rand);
+      session.questions.push(question);
+      session.keys.set(question.id, key);
     });
     st.sessions.set(session.id, session);
     return {
-      sessionId: session.id, mode: b.mode, track, level, hintPolicy: hint, timeLimitSec: session.timer, xpPerCorrect: session.xpPer,
-      userMissionTaskId: session.taskId, startedAt: iso(session.startedAt), questions: session.questions, answeredQuestionIds: [],
+      sessionId: session.id, mode: b.mode, track, level, currentLevel: level ? concrete : null, hintPolicy: hint, timeLimitSec: session.timer, xpPerCorrect: session.xpPer,
+      totalQuestions: count, userMissionTaskId: session.taskId, startedAt: iso(session.startedAt), questions: session.questions, answeredQuestionIds: [],
     };
   },
   async answerPractice(sessionId, b) {
@@ -1115,11 +1154,34 @@ export const mockApi: Api = {
     const counts = f && (b.rating || isCorrect || f.task.type === "REVIEW");
     const missionTask = counts ? bumpTask(st, s.taskId, 1) : f ? bumpTask(st, s.taskId, 0) : null;
     const vals = [...s.answers.values()];
+    let autoFields: Pick<T.AnswerPracticeResponse, "nextQuestion" | "currentLevel" | "hintPolicy" | "timeLimitSec" | "xpPerCorrect"> = {};
+    if (s.level === "AUTO") {
+      const nextLevel = computeAdaptiveLevel(vals.map((v) => v.isCorrect));
+      const nextCfg = LEVELS[nextLevel];
+      const flash = s.mode === "FLASHCARD";
+      let nextQuestion: T.PracticeQuestion | null = null;
+      if (s.questions.length < s.totalQuestions) {
+        const usedIds = new Set(s.questions.map((x) => x.itemId).filter((x): x is string => !!x));
+        const pool = pickMockPool(s.track, nextCfg.diffs, s.category, usedIds);
+        const item = pool[0];
+        if (item) {
+          const [qType] = typeMix(nextLevel, 1, Math.random);
+          const built = buildMockQuestion(item, qType, nextLevel, nextCfg.hint, flash, s.track, Math.random);
+          s.questions.push(built.question);
+          s.keys.set(built.question.id, built.key);
+          nextQuestion = built.question;
+        }
+      }
+      s.hint = nextCfg.hint;
+      s.timer = nextLevel === "HARD" && !flash ? 20 : null;
+      s.xpPer = nextCfg.xp;
+      autoFields = { nextQuestion, currentLevel: nextLevel, hintPolicy: nextCfg.hint, timeLimitSec: s.timer, xpPerCorrect: nextCfg.xp };
+    }
     return {
       questionId: b.questionId, isCorrect, correctOptionId: key.correctOptionId, correctAnswer: key.correctAnswer, correctMatches: key.correctMatches,
       explanation: key.explanation, hint: key.hint, item: key.itemId ? itemRef(itemById.get(key.itemId)!) : null, srs, xpEarned: xp,
-      session: { answered: vals.length, correct: vals.filter((v) => v.isCorrect).length, total: s.questions.length, xpEarned: vals.reduce((a, v) => a + v.xp, 0) },
-      goal: goalOf(st), missionTask,
+      session: { answered: vals.length, correct: vals.filter((v) => v.isCorrect).length, total: s.totalQuestions, xpEarned: vals.reduce((a, v) => a + v.xp, 0) },
+      goal: goalOf(st), missionTask, ...autoFields,
     };
   },
   async finishPractice(sessionId) {

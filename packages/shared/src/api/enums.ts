@@ -22,7 +22,7 @@ export type ItemType = z.infer<typeof ItemType>;
 export const Difficulty = z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]);
 export type Difficulty = z.infer<typeof Difficulty>;
 
-export const PracticeLevel = z.enum(["EASY", "MEDIUM", "HARD"]);
+export const PracticeLevel = z.enum(["EASY", "MEDIUM", "HARD", "AUTO"]);
 export type PracticeLevel = z.infer<typeof PracticeLevel>;
 
 export const ContentStatus = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);

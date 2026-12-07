@@ -41,8 +41,8 @@ export function LogoMark({ size = 44, bg = "var(--g-brand)", fg = "#fff" }: { si
   );
 }
 
-export type Level = "EASY" | "MEDIUM" | "HARD";
-const LV: Record<Level, [string, number]> = { EASY: ["easy", 1], MEDIUM: ["medium", 2], HARD: ["hard", 3] };
+export type Level = "EASY" | "MEDIUM" | "HARD" | "AUTO";
+const LV: Record<Level, [string, number]> = { EASY: ["easy", 1], MEDIUM: ["medium", 2], HARD: ["hard", 3], AUTO: ["medium", 2] };
 
 /** 3-bar level chip (kit.py lvlchip). */
 export function LvlChip({ level, label }: { level: Level; label: string }) {
