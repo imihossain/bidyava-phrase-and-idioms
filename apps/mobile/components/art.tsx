@@ -94,7 +94,7 @@ export function Flame({ size = 24 }: { size?: number }) {
         <Defs>
           <LinearGradient id={id} x1="0" y1="1" x2="0" y2="0">
             <Stop offset="0" stopColor="#FF3B30" />
-            <Stop offset=".55" stopColor="#FF8A00" />
+            <Stop offset="0.55" stopColor="#FF8A00" />
             <Stop offset="1" stopColor="#FFB340" />
           </LinearGradient>
         </Defs>

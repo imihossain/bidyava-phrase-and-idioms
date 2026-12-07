@@ -127,8 +127,8 @@ export function SealMark({ id, transform, ribbons = true }: { id: string; transf
       <Defs>
         <LinearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#FBE7A6" />
-          <Stop offset=".45" stopColor="#E2B54A" />
-          <Stop offset=".7" stopColor="#F6D77E" />
+          <Stop offset="0.45" stopColor="#E2B54A" />
+          <Stop offset="0.7" stopColor="#F6D77E" />
           <Stop offset="1" stopColor="#A87A1E" />
         </LinearGradient>
         <LinearGradient id={`${id}w`} x1="0" y1="0" x2="1" y2="0">
@@ -182,9 +182,9 @@ function GoldDefs({ id }: { id: string }) {
   return (
     <LinearGradient id={id} x1="0" y1="0" x2="1" y2="0">
       <Stop offset="0" stopColor="#B8892B" />
-      <Stop offset=".3" stopColor="#F3D98B" />
-      <Stop offset=".55" stopColor="#C9992F" />
-      <Stop offset=".8" stopColor="#FBE7A6" />
+      <Stop offset="0.3" stopColor="#F3D98B" />
+      <Stop offset="0.55" stopColor="#C9992F" />
+      <Stop offset="0.8" stopColor="#FBE7A6" />
       <Stop offset="1" stopColor="#B07F22" />
     </LinearGradient>
   );
@@ -212,12 +212,12 @@ function CertBody({ c, id }: { c: CertData; id: string }) {
         <GoldDefs id={`${id}gold`} />
         <LinearGradient id={`${id}side`} x1="0.35" y1="0" x2="0.65" y2="1">
           <Stop offset="0" stopColor="#0F6A57" />
-          <Stop offset=".55" stopColor="#0B4F42" />
+          <Stop offset="0.55" stopColor="#0B4F42" />
           <Stop offset="1" stopColor="#073A31" />
         </LinearGradient>
         <LinearGradient id={`${id}glow`} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#fff" stopOpacity=".14" />
-          <Stop offset=".6" stopColor="#fff" stopOpacity="0" />
+          <Stop offset="0.6" stopColor="#fff" stopOpacity="0" />
         </LinearGradient>
       </Defs>
       {/* paper */}
@@ -335,7 +335,7 @@ export function SocialCard({ data: raw, width, id = "og" }: { data: CertData; wi
       <Defs>
         <LinearGradient id={`${id}bg`} x1="0.25" y1="0" x2="0.75" y2="1">
           <Stop offset="0" stopColor="#0F6A57" />
-          <Stop offset=".55" stopColor="#0B4F42" />
+          <Stop offset="0.55" stopColor="#0B4F42" />
           <Stop offset="1" stopColor="#062F28" />
         </LinearGradient>
         <GoldDefs id={`${id}gold`} />

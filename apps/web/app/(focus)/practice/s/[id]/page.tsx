@@ -31,6 +31,7 @@ export default function Session({ params }: { params: Promise<{ id: string }> })
   const [value, setValue] = useState<Answer | undefined>();
   const [fb, setFb] = useState<AnswerPracticeResponse | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [flipped, setFlipped] = useState(false);
   const [combo, setCombo] = useState(0);
   const [left, setLeft] = useState<number | null>(null);
   const shownAt = useRef(Date.now());
@@ -50,11 +51,16 @@ export default function Session({ params }: { params: Promise<{ id: string }> })
 
   useEffect(() => { shownAt.current = Date.now(); setLeft(limit); }, [q?.id, limit]);
 
+  const toggleFlip = useCallback(() => {
+    setFlipped((f) => !f);
+    setRevealed(true);
+  }, []);
+
   const next = useCallback(() => {
     if (idx === null) return;
     // last question: keep the answered card on screen while the summary loads (no second answer for the same card)
     if (idx + 1 >= qs.length) { leaving.current = true; router.replace(`/practice/s/${id}/summary`); return; }
-    setFb(null); setValue(undefined); setRevealed(false);
+    setFb(null); setValue(undefined); setRevealed(false); setFlipped(false);
     setIdx(idx + 1); window.scrollTo({ top: 0 });
   }, [idx, qs.length, id, router]);
 
@@ -83,7 +89,7 @@ export default function Session({ params }: { params: Promise<{ id: string }> })
     const k = (e: KeyboardEvent) => {
       if (!q || (e.target as HTMLElement)?.tagName === "INPUT") return;
       if (flash) {
-        if (!revealed && (e.key === " " || e.key === "Enter")) { e.preventDefault(); setRevealed(true); }
+        if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleFlip(); }
         else if (revealed && /^[1-4]$/.test(e.key)) submit(undefined, SRS[Number(e.key) - 1].r);
         return;
       }
@@ -94,7 +100,7 @@ export default function Session({ params }: { params: Promise<{ id: string }> })
     };
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
-  }, [q, flash, revealed, fb, value, submit, next]);
+  }, [q, flash, revealed, fb, value, submit, next, toggleFlip]);
 
   const head = useMemo(() => q && <QuestionHead q={q} extra={<LevelChip level={s.data?.level ?? null} />} />, [q, s.data?.level]);
 
@@ -110,22 +116,48 @@ export default function Session({ params }: { params: Promise<{ id: string }> })
       <div className="content" style={{ gap: 20 }}>
         {flash && q.card ? (
           <>
-            <section className="card col g16" style={{ flex: 1, padding: "26px 22px", justifyContent: "center", textAlign: "center", alignItems: "center", minHeight: 380 }}
-              onClick={() => setRevealed(true)} aria-live="polite">
-              <div className="row g6"><TrackTag k={q.card.item.lang} /><LevelChip level={s.data.level} /></div>
-              <div className={`idiom${bnCls(q.card.item.text)}`} style={{ fontSize: 38 }}>{q.card.item.text}</div>
-              <SpeakBtn text={q.card.item.text} lang={q.card.item.lang} />
-              {revealed ? (
-                <>
-                  <div className="divider" style={{ width: "100%" }} />
-                  <div className="h2">{q.card.item.meaningEn}</div>
-                  <div className="body bn">{q.card.item.meaningBn}</div>
-                  {q.card.example && <div className={`card lemon cap${bnCls(q.card.example.sentence)}`} style={{ textAlign: "left", color: "#6B5200" }}>“{q.card.example.sentence}”</div>}
-                  {q.card.equivalent && <div className="cap row g6"><Icon name="swap" size={14} /> <b className={bnCls(q.card.equivalent.text)} style={{ color: q.card.equivalent.lang === "BN" ? "var(--bn)" : "var(--en)" }}>{q.card.equivalent.text}</b></div>}
-                </>
-              ) : <div className="cap">{t("Try to recall the meaning, then flip", "অর্থটা মনে করার চেষ্টা করো, তারপর উল্টাও")}</div>}
-            </section>
-            {revealed && <div className="cap center">{say("srs.prompt").title}</div>}
+            <div className="flash-scene">
+              <div
+                className={`flash-card${flipped ? " flipped" : ""}`}
+                role="button"
+                tabIndex={0}
+                aria-pressed={flipped}
+                aria-label={flipped ? t("Show front of card", "কার্ডের সামনের দিক দেখাও") : t("Flip card to see answer", "উত্তর দেখতে কার্ড উল্টাও")}
+                onClick={toggleFlip}
+                onKeyDown={(e) => {
+                  if (e.key === " " || e.key === "Enter") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleFlip();
+                  }
+                }}
+              >
+                <section className="card flash-face front" aria-hidden={flipped}>
+                  <div className="flash-top">
+                    <div className="row g6"><TrackTag k={q.card.item.lang} /><LevelChip level={s.data.level} /></div>
+                    <span className="flash-hint"><Icon name="rotate" size={12} /> {t("Tap to flip", "উল্টাতে চাপো")}</span>
+                  </div>
+                  <div className="flash-body">
+                    <div className={`idiom${bnCls(q.card.item.text)}`} style={{ fontSize: "clamp(24px, 5vw, 36px)", lineHeight: 1.25, overflowWrap: "break-word", wordBreak: "normal", textWrap: "balance", maxWidth: "100%" }}>{q.card.item.text}</div>
+                    <SpeakBtn text={q.card.item.text} lang={q.card.item.lang} />
+                    <div className="cap">{t("Try to recall the meaning, then tap to flip", "অর্থটা মনে করার চেষ্টা করো, তারপর উল্টাও")}</div>
+                  </div>
+                </section>
+                <section className="card flash-face back" aria-hidden={!flipped} aria-live="polite">
+                  <div className="flash-top">
+                    <span className={`cap clamp1${bnCls(q.card.item.text)}`} style={{ fontWeight: 700, fontSize: 13.5, color: "var(--brand)", textAlign: "left" }}>{q.card.item.text}</span>
+                    <span className="flash-hint"><Icon name="rotate" size={12} /> {t("Tap to flip back", "সামনে ফিরতে চাপো")}</span>
+                  </div>
+                  <div className="divider" style={{ width: "100%", background: "rgba(11, 138, 111, .16)", flexShrink: 0 }} />
+                  <div className="flash-body">
+                    <div className="h2" style={{ overflowWrap: "break-word", textWrap: "balance", maxWidth: "100%" }}>{q.card.item.meaningEn}</div>
+                    <div className="body bn" style={{ overflowWrap: "break-word", textWrap: "balance", maxWidth: "100%" }}>{q.card.item.meaningBn}</div>
+                    {q.card.example && <div className={`card cap${bnCls(q.card.example.sentence)}`} style={{ textAlign: "center", color: "var(--ink-2)", background: "#fff", boxShadow: "none", width: "100%", borderRadius: 18, overflowWrap: "break-word" }}>“{q.card.example.sentence}”</div>}
+                    {q.card.equivalent && <div className="cap row g6" style={{ flexWrap: "wrap", justifyContent: "center", background: "rgba(11, 138, 111, .1)", color: "var(--brand)", padding: "6px 12px", borderRadius: 999, fontWeight: 600 }}><Icon name="swap" size={13} /> <span className={bnCls(q.card.equivalent.text)}>{q.card.equivalent.text}</span></div>}
+                  </div>
+                </section>
+              </div>
+            </div>
           </>
         ) : (
           <QuestionBody q={q} value={value} onChange={setValue} head={head} showHint={showHint && !fb}
@@ -134,13 +166,21 @@ export default function Session({ params }: { params: Promise<{ id: string }> })
       </div>
 
       {flash ? (
-        <div className="bottom dock" style={{ flexDirection: "row", gap: 8 }}>
-          {revealed ? SRS.map((b, i) => (
-            <button key={b.r} type="button" className="btn" disabled={answer.isPending} aria-keyshortcuts={String(i + 1)} onClick={() => submit(undefined, b.r)}
-              style={{ background: b.bg, color: b.fg, flexDirection: "column", gap: 0, height: 62, borderRadius: 20 }}>
-              <span>{t(b.en, b.bn)}</span><span style={{ fontSize: 11, opacity: 0.8 }}>{t(`${b.d}d`, `${n(b.d)} দিন`)}</span>
-            </button>
-          )) : <button type="button" className="btn" onClick={() => setRevealed(true)}><Icon name="rotate" size={18} /> {t("Show answer", "উত্তর দেখাও")}</button>}
+        <div className="bottom dock" style={{ paddingTop: 12 }}>
+          {revealed ? (
+            <div className="srs-panel a-slide">
+              <div className="cap center" style={{ fontWeight: 600, color: "var(--ink-2)" }}>{say("srs.prompt").title}</div>
+              <div className="srs-row">
+                {SRS.map((b, i) => (
+                  <button key={b.r} type="button" className="srs-btn" disabled={answer.isPending} aria-keyshortcuts={String(i + 1)} onClick={() => submit(undefined, b.r)}
+                    style={{ background: b.bg, color: b.fg }}>
+                    <span>{t(b.en, b.bn)}</span>
+                    <span className="srs-day">{t(`${b.d}d`, `${n(b.d)} দিন`)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : <button type="button" className="btn" onClick={toggleFlip}><Icon name="rotate" size={18} /> {t("Show answer", "উত্তর দেখাও")}</button>}
         </div>
       ) : fb ? (
         <div className={`feedback ${ok ? "ok" : "bad"} a-slide`} role="status" aria-live="assertive">
