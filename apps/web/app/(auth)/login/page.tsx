@@ -1,5 +1,5 @@
 "use client";
-/* 07b Log in · 07c wrong password (fields shake, title in voice, body shuddho). */
+/* 07b Log in · 07c wrong password (fields shake, localized title & body). */
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";

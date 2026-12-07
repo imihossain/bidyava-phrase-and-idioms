@@ -35,13 +35,10 @@ enum Lang {
   BN
 }
 
-// Tone of app messages when uiLang = BN (docs/VOICE.md). Critical bodies are always SHUDDHO.
+// Message language preference (EN | BN).
 enum Voice {
-  MIXED // default: mostly shuddho, sprinkled with the three dialects
-  SHUDDHO // standard চলিত Bangla
-  DHAKAIYA // Dhaka
-  CHATGAIYA // Chittagong
-  SYLHETI // Sylhet
+  EN
+  BN
 }
 
 enum ItemType {
@@ -152,7 +149,7 @@ model User {
   preferredTrack Track     @default(MIXED)
   level          Difficulty @default(BEGINNER)
   uiLang         Lang      @default(BN)
-  voice          Voice     @default(MIXED)
+  voice          Voice     @default(BN)
   dailyGoal      Int       @default(10)
   practiceLevel  PracticeLevel @default(MEDIUM) // last level picked in practice, pre-selected next time
   timezone       String    @default("Asia/Dhaka")

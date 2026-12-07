@@ -1,7 +1,7 @@
 """Auth — email + password (no OTP) and Google. Written directly in Bangla.
 
 07 sign up → 08 welcome · 07b log in → (07c wrong password) · 07d forgot → 07e link sent → 07f new password.
-App messages come from messages.json via say(); critical bodies stay shuddho. Voices: bn.SCREEN_VOICE.
+App messages come from messages.json via say() using en / bn.
 """
 from kit import ic, phone
 from copy_deck import say
@@ -50,7 +50,7 @@ def alert(kind, icon, title, body):
 
 
 # ---------------------------------------------------------------------------------------------
-v = "dhakaiya"
+v = "bn"
 add("07-sign-up", "Sign up — email & password", "Name + email + password (min 8, letter + number) or Google · Better Auth credential",
     phone(f'''
 <div class="topbar"><div class="iconbtn">{ic("left", 22, sw=2.4)}</div>{step_bar(3)}</div>
@@ -71,7 +71,7 @@ add("07-sign-up", "Sign up — email & password", "Name + email + password (min 
 </div>'''))
 
 # ---------------------------------------------------------------------------------------------
-v = "sylheti"
+v = "bn"
 
 
 def login(v, error=False):
@@ -100,8 +100,8 @@ def login(v, error=False):
 
 add("07b-log-in", "Log in", "Email + password · “Forgot password?” → reset link · Google", login(v))
 
-v = "chatgaiya"
-add("07c-login-error", "Log in — wrong password", "Fields shake; title in the user's voice, body in shuddho (critical) · 5 tries per 15 min",
+v = "bn"
+add("07c-login-error", "Log in — wrong password", "Fields shake; localized title & body · 5 tries per 15 min",
     login(v, error=True))
 
 # ---------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ add("07d-forgot-password", "Forgot password", "Email only → Better Auth sends 
   <div class="cap center">মনে পড়ে গেছে? <span class="link">লগ ইন করো</span></div>
 </div>'''))
 
-v = "dhakaiya"
+v = "bn"
 add("07e-reset-sent", "Reset link sent", "Envelope animation; link works for 1 hour; resend after 60 s",
     phone(f'''{back}
 <div class="content" style="gap:18px;align-items:center;text-align:center">
@@ -146,7 +146,7 @@ add("07f-new-password", "Set a new password", "Opened from the email link · oth
 <div class="bottom"><div class="btn">পাসওয়ার্ড বদলাও</div></div>'''))
 
 # ---------------------------------------------------------------------------------------------
-v = "sylheti"
+v = "bn"
 add("08-welcome", "Welcome — new account", "After sign-up: greet in the user's voice, confirm name, first lesson",
     phone(f'''
 <div class="topbar" style="justify-content:flex-end"><span class="h3 muted">পরে</span></div>

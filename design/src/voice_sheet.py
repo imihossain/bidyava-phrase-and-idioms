@@ -3,13 +3,10 @@ from kit import ic, logo_mark
 from copy_deck import say, is_critical, DECK, LABEL
 
 S = []
-W = DECK["mixWeights"]
 
 VOICES = [
-    ("shuddho", "অ", "Standard চলিত", "Everyone · default for instructions", "var(--brand)"),
-    ("dhakaiya", "ঢা", "Dhaka", "Everyday Dhaka speech — হইছে, করতাছো", "var(--en)"),
-    ("chatgaiya", "চা", "Chittagong", "চাটগাঁইয়া — অইয়ে, তুঁই, ন", "var(--accent-700)"),
-    ("sylheti", "সি", "Sylhet", "সিলেটি — বাক্কা, গেছেগি, খিতা", "var(--mix)"),
+    ("bn", "অ", "বাংলা (Bangla)", "Standard Bangla app messages", "var(--brand)"),
+    ("en", "En", "English", "English app messages", "var(--en)"),
 ]
 
 ROWS = [  # (key, vars, also show body)
@@ -41,8 +38,7 @@ def card(d, mono, region, desc, color):
                       for k, vs in [("answer.correct", {}), ("answer.wrong", {}), ("error.offline", {})])
     return f'''<div class="card col g12" style="flex:1;padding:20px;min-width:0">
 <div class="row g12"><div class="icotile" style="width:52px;height:52px;border-radius:16px;background:var(--surface-2);color:{color};font-size:20px;font-weight:800">{mono}</div>
-<div class="grow"><div class="h3">{LABEL[d]} <span class="cap">· {region}</span></div><div class="cap">{desc}</div></div>
-<div class="col" style="align-items:flex-end"><b style="font-size:22px;color:{color}">{W[d]:g}%</b><span class="cap" style="font-size:11px">of MIXED</span></div></div>
+<div class="grow"><div class="h3">{LABEL[d]} <span class="cap">· {region}</span></div><div class="cap">{desc}</div></div></div>
 <div class="col g6">{samples}</div></div>'''
 
 
@@ -61,7 +57,7 @@ def matrix():
         if body:
             rows.append(f'<tr class="sub"><td class="key">↳ body</td>{cell(say(key, "en", "body", **vs), "en")}'
                         f'<td colspan="4"><span class="lock">{ic("lock", 13, "var(--brand)", 2.4)} always শুদ্ধ</span> '
-                        f'{say(key, "shuddho", "body", **vs)}</td></tr>')
+                        f'{say(key, "bn", "body", **vs)}</td></tr>')
     return f'<table class="vm">{head}{"".join(rows)}</table>'
 
 
@@ -99,5 +95,5 @@ html = f'''{css}<div class="sheetdoc" style="gap:34px">
 <div class="body" style="color:#6b4a12"><b>Before launch:</b> চাটগাঁইয়া and সিলেটি lines were drafted without a native speaker — each needs a review by someone from that region. Spelling isn't standardised; follow common social-media usage. If a line feels like a caricature, rewrite it.</div></div>
 </div>'''
 
-S.append({"id": "00b-voice-tone", "title": "Voice & tone", "note": "Shuddho · Dhakaiya · Chatgaiya · Sylheti · Mixed",
+S.append({"id": "00b-voice-tone", "title": "Voice & tone", "note": "English (en) · Bangla (bn)",
           "html": html, "kind": "system", "size": (1440, 2240)})

@@ -141,7 +141,7 @@ add("35b-share-sheet", "Share sheet — caption ready",
     phone(cert_screen() + share_sheet()))
 
 # ---------------------------------------------------------------------------------------------
-v = "dhakaiya"
+v = "bn"
 add("35c-shared", "Shared on LinkedIn", "Back from LinkedIn · nudge to add it under Licenses & certifications (Add-to-Profile URL, fields pre-filled)",
     phone(f'''
 <div class="topbar" style="justify-content:flex-end"><span class="h3" style="color:var(--brand)">হয়ে গেছে</span></div>
@@ -172,11 +172,11 @@ add("35d-facebook-paste", "Facebook — caption copied", "Facebook doesn't let a
 <div class="a-slide" style="position:absolute;left:12px;right:12px;top:56px;z-index:40;border-radius:20px;background:rgba(255,255,255,.96);
   box-shadow:0 10px 30px rgba(0,0,0,.16);padding:12px 14px;display:flex;gap:12px;align-items:center">
   <div style="width:34px;height:34px;border-radius:50%;background:var(--ok-fill);display:grid;place-items:center;flex-shrink:0">{ic("check", 18, "#fff", 3)}</div>
-  <div class="col g2"><div class="h3" style="font-size:15px">{say("share.caption_copied", "shuddho")}</div><div class="cap" style="font-size:12.5px">ইংরেজি ক্যাপশন, লিংকসহ</div></div></div>
+  <div class="col g2"><div class="h3" style="font-size:15px">{say("share.caption_copied", "bn")}</div><div class="cap" style="font-size:12.5px">ইংরেজি ক্যাপশন, লিংকসহ</div></div></div>
 <div class="sheet a-slide"><div class="grabber"></div>
   <div class="col g10" style="align-items:center;text-align:center">{fb(64)}
     <div class="h2">{EN("Facebook")}-এ শুধু {EN("Paste")} করো</div>
-    <div class="body">{say("share.caption_copied", "shuddho", "body")}</div></div>
+    <div class="body">{say("share.caption_copied", "bn", "body")}</div></div>
   <div class="card flat col g12" style="background:var(--bg);padding:14px 16px">
     {step(1, "ক্যাপশন কপি হয়েছে", True)}{step(2, "লেখার ঘরে চেপে ধরো")}{step(3, f"{EN('Paste')} চাপো, তারপর {EN('Post')}")}</div>
   <div class="btn" style="background:{FB_BLUE}"><span>{EN("Facebook")} খোলো</span> {ic("arrow", 18)}</div>

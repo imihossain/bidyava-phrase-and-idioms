@@ -22,7 +22,7 @@ const bad = (s: { safeParse: (v: unknown) => { success: boolean } }, v: unknown)
 describe("request schemas", () => {
   it("UpdateMeBody", () => {
     ok(UpdateMeBody, {});
-    ok(UpdateMeBody, { dailyGoal: 1, track: "MIXED", voice: "SYLHETI", timezone: "Asia/Dhaka", image: null });
+    ok(UpdateMeBody, { dailyGoal: 1, track: "MIXED", voice: "BN", timezone: "Asia/Dhaka", image: null });
     ok(UpdateMeBody, { dailyGoal: 100 });
     bad(UpdateMeBody, { dailyGoal: 0 });
     bad(UpdateMeBody, { dailyGoal: 101 });

@@ -24,24 +24,8 @@ class M:
         return say(self.key, dialect, self.part, self.i, **self.vars)
 
 
-# which voice each screen demonstrates (anything not listed = shuddho)
-SCREEN_VOICE = {
-    "07-sign-up": "dhakaiya",
-    "07b-log-in": "sylheti",
-    "07c-login-error": "chatgaiya",
-    "07e-reset-sent": "dhakaiya",
-    "08-welcome": "sylheti",
-    "09-home": "dhakaiya",
-    "16-answer-correct": "chatgaiya",
-    "17-answer-wrong": "sylheti",
-    "20-practice-summary": "dhakaiya",
-    "24-exam-submit": "sylheti",
-    "25-exam-result": "chatgaiya",
-    "31-day-complete": "sylheti",
-    "32-mission-complete": "dhakaiya",
-    "35c-shared": "dhakaiya",
-    "37-offline": "dhakaiya",
-}
+# which voice each screen demonstrates (bn by default)
+SCREEN_VOICE = {}
 
 
 def voice_note(sid):
@@ -255,7 +239,7 @@ def _tr(text, dialect, missing):
     return lead + val + trail
 
 
-def localize(html, dialect="shuddho", missing=None):
+def localize(html, dialect="bn", missing=None):
     out, depth, guard = [], 0, None
     for part in TAG.split(html):
         if part.startswith("<"):

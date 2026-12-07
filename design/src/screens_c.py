@@ -16,13 +16,10 @@ def add(sid, title, note, html):
 
 
 # ---------------------------------------------------------------------------------------------
-voices = [("mix", "মিক্সড", "সব মিলিয়ে — বেশিরভাগ শুদ্ধ", None, True),
-          ("shuddho", "শুদ্ধ", "সবার চেনা চলিত বাংলা", "shuddho", False),
-          ("dhakaiya", "ঢাকাইয়া", "ঢাকার আড্ডার সুর", "dhakaiya", False),
-          ("chatgaiya", "চাটগাঁইয়া", "চট্টগ্রামের টান", "chatgaiya", False),
-          ("sylheti", "সিলেটি", "সিলেটের মিঠা সুর", "sylheti", False)]
-mono = {"shuddho": "অ", "dhakaiya": "ঢা", "chatgaiya": "চা", "sylheti": "সি"}
-grad = {"shuddho": "brand", "dhakaiya": "orange", "chatgaiya": "blue", "sylheti": "teal"}
+voices = [("bn", "বাংলা", "সবার চেনা চলিত বাংলা", "bn", True),
+          ("en", "English", "English app messages", "en", False)]
+mono = {"bn": "অ", "en": "En"}
+grad = {"bn": "brand", "en": "blue"}
 
 
 def bubble(t):
@@ -30,12 +27,8 @@ def bubble(t):
 
 
 def voice_row(key, name, desc, d, on):
-    if d:
-        tile = f'<div class="sym {grad[d]}" style="width:40px;height:40px;border-radius:11px;color:#fff;font-weight:800;font-size:16px">{mono[d]}</div>'
-        samples = bubble(say("answer.correct", d)) + bubble(say("answer.wrong", d))
-    else:
-        tile = sym("swap", "purple", 40)
-        samples = bubble(say("answer.correct", "chatgaiya")) + bubble(say("answer.correct", "dhakaiya"))
+    tile = f'<div class="sym {grad[d]}" style="width:40px;height:40px;border-radius:11px;color:#fff;font-weight:800;font-size:16px">{mono[d]}</div>'
+    samples = bubble(say("answer.correct", d)) + bubble(say("answer.wrong", d))
     rec = '<span class="tag warn">সবচেয়ে ভালো</span>' if on else ""
     return f'''<div class="select{' on' if on else ''}" style="padding:12px 14px;gap:12px;align-items:center">{tile}
 <div class="grow col g8" style="min-width:0"><div class="row g8"><div class="h3">{name}</div>{rec or f'<span class="cap">· {desc}</span>'}</div>
@@ -53,7 +46,7 @@ add("36b-voice-setting", "Message style (voice)", "User.voice — MIXED default;
 </div>'''))
 
 # ---------------------------------------------------------------------------------------------
-v = "dhakaiya"
+v = "bn"
 add("37-offline", "Offline / error", "Network lost mid-practice: answers kept on the phone, sync later",
     phone(f'''{session_top(4, combo=3)}
 <div class="content" style="gap:20px">{mcq(tag("EN"), "What does it mean?", "Bite the bullet", bite, {1: "sel"})}</div>

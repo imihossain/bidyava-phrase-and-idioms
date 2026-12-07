@@ -7,7 +7,7 @@ import type { Difficulty, PracticeLevel, Track, UpdateMeBody } from "@phrase/sha
 import { say as sayCopy } from "@phrase/shared/copy";
 import { Icon, Sym, type IconName, type SymColor } from "@/components/icon";
 import { Chev, ErrorState, Loading, Sheet, SheetClose, Toggle, Topbar, useToast } from "@/components/kit";
-import { DIFF_LABEL, LEVEL_LABEL, TRACK_LABEL, VOICE_LABEL, useI18n } from "@/lib/i18n";
+import { DIFF_LABEL, LEVEL_LABEL, TRACK_LABEL, useI18n } from "@/lib/i18n";
 import { GOALS } from "@/lib/onboard";
 import { fmtTime, usePrefs } from "@/lib/prefs";
 import { useDeleteMe, useMe, useSignOut, useUpdateMe } from "@/lib/api/hooks";
@@ -172,7 +172,6 @@ export default function Settings() {
             ))}
           </div>
         </div>
-        <Row icon="chat" color="teal" label={t("Message style", "মেসেজের স্টাইল")} value={t(...VOICE_LABEL[voice]).replace(/ \(.*\)$/, "")} href="/settings/voice" />
         <Row icon="key" color="gray" label={bn ? "অ্যাকাউন্ট" : "Account"} value={u.email ?? undefined} onClick={() => { setName(u.name ?? ""); setOpen("account"); }} />
       </div>
       {(u.role === "ADMIN" || u.role === "EDITOR") && (

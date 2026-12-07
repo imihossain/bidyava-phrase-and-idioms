@@ -63,7 +63,7 @@ export function Strength({ pw }: { pw: string }) {
   );
 }
 
-/** Error card: title in the user's voice, body shuddho for critical messages (say() handles that). */
+/** Error card: localized title & body via say(). */
 export function AuthAlert({ error, kind = "bad" }: { error: unknown; kind?: "bad" | "info" }) {
   const { say } = useI18n();
   if (!error) return null;

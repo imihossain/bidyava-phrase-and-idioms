@@ -36,6 +36,7 @@ type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 async function request<R>(method: Method, path: string, body?: unknown, opts: { auth?: boolean; raw?: boolean } = {}): Promise<R> {
   const headers: Record<string, string> = { Accept: "application/json" };
+  if (Platform.OS !== "web") headers.Origin = "phraseidioms://app";
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const token = getToken();
   if (token && opts.auth !== false) headers.Authorization = `Bearer ${token}`;

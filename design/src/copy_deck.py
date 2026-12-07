@@ -1,8 +1,4 @@
-"""Python twin of packages/shared/src/copy.ts — reads the same messages.json so mockups show real copy.
-
-    say("answer.correct", "chatgaiya")            → "জব্বর অইয়ে!"
-    say("auth.login_failed", "chatgaiya", "body", left=2) → shuddho body (critical), Bangla digits
-"""
+"""Python twin of packages/shared/src/copy.ts — reads the same messages.json so mockups show real copy."""
 import json
 import os
 
@@ -10,8 +6,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 with open(os.path.join(ROOT, "packages", "shared", "copy", "messages.json"), encoding="utf-8") as fh:
     DECK = json.load(fh)
 
-DIALECTS = DECK["voices"]
-LABEL = {"shuddho": "শুদ্ধ", "dhakaiya": "ঢাকাইয়া", "chatgaiya": "চাটগাঁইয়া", "sylheti": "সিলেটি", "en": "English"}
+DIALECTS = ["bn"]
+LABEL = {"bn": "বাংলা", "en": "English"}
 BN_DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 
 
@@ -19,20 +15,18 @@ def bn_digits(s):
     return s.translate(BN_DIGITS)
 
 
-def say(key, dialect="shuddho", part="title", i=0, **vars):
+def say(key, dialect="bn", part="title", i=0, **vars):
     msg = DECK["messages"][key]
     variants = msg[part]
-    d = dialect
-    if part == "body" and msg.get("critical") and dialect != "en":
-        d = "shuddho"
-    line = variants.get(d) or variants["shuddho"]
+    d = "en" if dialect == "en" else "bn"
+    line = variants.get(d) or variants["bn"]
     if isinstance(line, list):
         line = line[i % len(line)]
-    if dialect != "en":
+    if d != "en":
         line = bn_digits(line)
     for k, v in vars.items():
         s = str(v)
-        if dialect != "en" and isinstance(v, (int, float)):
+        if d != "en" and isinstance(v, (int, float)):
             s = bn_digits(s)
         line = line.replace("{" + k + "}", s)
     return line

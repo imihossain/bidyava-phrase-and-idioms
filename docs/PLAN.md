@@ -33,7 +33,7 @@ The track is chosen during onboarding and can be changed at any time in Settings
 | `BANGLA` | Only `Item.lang = BN` (বাগধারা, প্রবাদ, phrases) | Meanings shown in Bangla + English |
 | `MIXED` | EN + BN interleaved, about 50/50 | Cross-language equivalents (`ItemEquivalent`) are shown side by side, e.g. *"Carry coals to Newcastle" ⇄ "তেলা মাথায় তেল দেওয়া"* |
 
-The **UI language** (`User.uiLang`, BN/EN) is separate from the track. In the Bangla UI, app messages (right/wrong, errors, account, streak, missions) use the learner's **voice** (`User.voice`): shuddho, ঢাকাইয়া, চাটগাঁইয়া, সিলেটি, or a mix (default). Learning content is never in dialect. Rules: [VOICE.md](VOICE.md).
+The **UI language** (`User.uiLang`, BN/EN) is separate from the track. App messages (right/wrong, errors, account, streak, missions) use standard English (`en`) or standard Bangla (`bn`). Rules: [VOICE.md](VOICE.md).
 
 ## 3. Features
 

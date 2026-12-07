@@ -8,7 +8,7 @@ CREATE TYPE "Track" AS ENUM ('ENGLISH', 'BANGLA', 'MIXED');
 CREATE TYPE "Lang" AS ENUM ('EN', 'BN');
 
 -- CreateEnum
-CREATE TYPE "Voice" AS ENUM ('MIXED', 'SHUDDHO', 'DHAKAIYA', 'CHATGAIYA', 'SYLHETI');
+CREATE TYPE "Voice" AS ENUM ('EN', 'BN');
 
 -- CreateEnum
 CREATE TYPE "ItemType" AS ENUM ('IDIOM', 'PHRASE', 'PROVERB');
@@ -64,7 +64,7 @@ CREATE TABLE "User" (
     "preferredTrack" "Track" NOT NULL DEFAULT 'MIXED',
     "level" "Difficulty" NOT NULL DEFAULT 'BEGINNER',
     "uiLang" "Lang" NOT NULL DEFAULT 'BN',
-    "voice" "Voice" NOT NULL DEFAULT 'MIXED',
+    "voice" "Voice" NOT NULL DEFAULT 'BN',
     "dailyGoal" INTEGER NOT NULL DEFAULT 10,
     "practiceLevel" "PracticeLevel" NOT NULL DEFAULT 'MEDIUM',
     "timezone" TEXT NOT NULL DEFAULT 'Asia/Dhaka',

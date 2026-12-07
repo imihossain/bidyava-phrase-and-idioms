@@ -298,7 +298,7 @@ function demoState(): State {
   return {
     user: {
       id: "usr_demo", name: "Rahim Uddin", email: "demo@phraseidioms.app", image: null, role: "USER", track: "MIXED", level: "INTERMEDIATE",
-      practiceLevel: "MEDIUM", dailyGoal: 10, uiLang: "BN", voice: "MIXED", timezone: "Asia/Dhaka", onboarded: true, createdAt: iso(new Date(2026, 9, 12)),
+      practiceLevel: "MEDIUM", dailyGoal: 10, uiLang: "BN", voice: "BN", timezone: "Asia/Dhaka", onboarded: true, createdAt: iso(new Date(2026, 9, 12)),
       ...REMINDER_DEFAULTS,
     },
     password: "demo12345",
@@ -319,7 +319,7 @@ function freshState(name: string, email: string, password: string, body: Partial
   return {
     user: {
       id: nextId("usr"), name, email, image: null, role: "USER", track: body.track ?? "MIXED", level: body.level ?? "BEGINNER",
-      practiceLevel: "MEDIUM", dailyGoal: body.dailyGoal ?? 10, uiLang: body.uiLang ?? "BN", voice: "MIXED", timezone: body.timezone ?? "Asia/Dhaka",
+      practiceLevel: "MEDIUM", dailyGoal: body.dailyGoal ?? 10, uiLang: body.uiLang ?? "BN", voice: "BN", timezone: body.timezone ?? "Asia/Dhaka",
       onboarded: false, createdAt: iso(Date.now()),
       ...REMINDER_DEFAULTS, reminderEnabled: body.reminderEnabled ?? true,
     },

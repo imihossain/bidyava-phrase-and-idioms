@@ -8,7 +8,7 @@
  *   n(12) / n("8/10")                    → Bangla digits when the UI is Bangla
  *   say("answer.correct")                → { title, body } from @phrase/shared/copy in the user's voice
  *
- * Source of truth: me.uiLang / me.voice when signed in, otherwise localStorage, otherwise BN + MIXED.
+ * Source of truth: me.uiLang / me.voice when signed in, otherwise localStorage, otherwise BN.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { say as sayCopy, toBnDigits, type MessageKey, type Said, type UiLang, type Vars, type Voice } from "@phrase/shared/copy";
@@ -42,10 +42,10 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const session = useSession();
   const me = useMe(!!session.data);
   const update = useUpdateMe();
-  const [local, setLocal] = useState<{ lang: UiLang; voice: Voice }>({ lang: "BN", voice: "MIXED" });
+  const [local, setLocal] = useState<{ lang: UiLang; voice: Voice }>({ lang: "BN", voice: "BN" });
 
   useEffect(() => {
-    setLocal({ lang: readLs<UiLang>(LS_LANG) ?? "BN", voice: readLs<Voice>(LS_VOICE) ?? "MIXED" });
+    setLocal({ lang: readLs<UiLang>(LS_LANG) ?? "BN", voice: readLs<Voice>(LS_VOICE) ?? "BN" });
   }, []);
 
   const lang: UiLang = (session.data && me.data?.uiLang) || local.lang;
@@ -94,8 +94,8 @@ export const STATUS_LABEL: Record<string, [string, string, string]> = {
   NEW: ["New", "নতুন", "gray"], LEARNING: ["Learning", "শিখছি", "warn"], REVIEW: ["Review", "রিভিউ", "warn"], MASTERED: ["Mastered", "আয়ত্তে", "ok"],
 };
 export const VOICE_LABEL: Record<Voice, [string, string]> = {
-  MIXED: ["Mixed (all dialects)", "মিশিয়ে (সব আঞ্চলিক)"], SHUDDHO: ["Standard", "শুদ্ধ"], DHAKAIYA: ["Dhakaiya", "ঢাকাইয়া"],
-  CHATGAIYA: ["Chatgaiya", "চাটগাঁইয়া"], SYLHETI: ["Sylheti", "সিলেটি"],
+  EN: ["English", "ইংলিশ"],
+  BN: ["Bangla", "বাংলা"],
 };
 
 export function useLabel() {

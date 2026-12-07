@@ -127,7 +127,7 @@ def write_html():
         body, lang = s["html"], "en"
         if s["kind"] == "mobile" and not s.get("en"):  # the app ships in Bangla; mock-ups are written in English and localized here
             miss = set()
-            body, lang = localize(body, SCREEN_VOICE.get(s["id"], "shuddho"), miss), "bn"
+            body, lang = localize(body, SCREEN_VOICE.get(s["id"], "bn"), miss), "bn"
             if miss:
                 missing[s["id"]] = sorted(miss)
         doc = (f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{s["title"]}</title>'

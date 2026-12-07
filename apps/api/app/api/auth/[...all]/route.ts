@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
 function rebuild(req: NextRequest, body: string): NextRequest {
   const headers = new Headers(req.headers);
   headers.delete("content-length");
+  if (process.env.NODE_ENV !== "production" && headers.get("origin") === "null") headers.delete("origin");
   return new Request(req.url, { method: req.method, headers, body }) as NextRequest;
 }
 

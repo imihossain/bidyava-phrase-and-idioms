@@ -250,8 +250,8 @@ lv_cards = "".join(f'''<div class="lvl {k}{' on' if on else ''}">{level_art(k, 5
 add("13b-choose-level", "Choose level (sheet)", "Opens after tapping Flashcards or Quiz · last pick saved in User.practiceLevel · Review has no level",
     phone(practice_setup() + f'''<div class="scrim"></div>
 <div class="sheet a-slide"><div class="grabber"></div>
-  <div class="row between" style="align-items:flex-start"><div class="col g4"><div class="h2">{say("practice.level_prompt", "shuddho")}</div>
-    <div class="cap">{say("practice.level_prompt", "shuddho", "body")}</div></div>
+  <div class="row between" style="align-items:flex-start"><div class="col g4"><div class="h2">{say("practice.level_prompt", "bn")}</div>
+    <div class="cap">{say("practice.level_prompt", "bn", "body")}</div></div>
     <div class="iconbtn" style="width:32px;height:32px;background:var(--surface-2);box-shadow:none;color:var(--ink-3)">{ic("x", 16, sw=2.6)}</div></div>
   <div style="display:grid;place-items:center;margin:-4px 0 -6px">{gauge("medium", 150)}</div>
   {lv_cards}

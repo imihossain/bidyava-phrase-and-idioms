@@ -60,7 +60,7 @@ Every illustration is inline SVG animated with CSS keyframes from `app.css` (`.a
 
 The mobile screens ship in Bangla. They are written in English and turned into Bangla at build time by `bn.localize()`:
 
-- **UI labels** come from the `TR` dictionary and use simple spoken shuddho. Digits become Bangla digits.
+- **UI labels** come from the `TR` dictionary and use simple spoken Bangla (`bn`) or English (`en`). Digits become Bangla digits in `bn`.
 - **App messages** (correct/wrong, errors, welcome, streak…) come from `messages.json` in the voice that `SCREEN_VOICE` gives each screen. The draw.io note under each screen names that voice, e.g. "মেসেজ: চাটগাঁইয়া".
 - **Never translated:** learning content (idioms, meanings, examples), names, emails, shown passwords and the certificate (`translate="no"`).
 - **English on purpose:** the certificate, the share caption and the public verify pages (W1–W3, flag `en=True`) are English, because LinkedIn / Facebook readers are a mixed audience. The caption text lives in `packages/shared/copy/share.json`.

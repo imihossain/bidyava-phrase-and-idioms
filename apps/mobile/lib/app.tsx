@@ -24,7 +24,7 @@ export interface Prefs {
 }
 const DEFAULT_PREFS: Prefs = {
   uiLang: "BN",
-  voice: "MIXED",
+  voice: "BN",
   introSeen: false,
   track: "MIXED",
   level: "INTERMEDIATE",
@@ -231,7 +231,7 @@ export function saySafe(key: MessageKey, opts: { lang: Lang; voice: Voice; seed?
 export function useT() {
   const app = useOptionalApp();
   const lang: Lang = app?.prefs.uiLang === "EN" ? "EN" : "BN";
-  const voice = app?.prefs.voice ?? "MIXED";
+  const voice = app?.prefs.voice ?? "BN";
   const seed = `${app?.user?.id ?? "guest"}:${today()}`;
   return useMemo(() => {
     const bn = lang === "BN";

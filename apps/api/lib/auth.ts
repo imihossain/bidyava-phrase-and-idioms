@@ -15,7 +15,7 @@ const ENUMS = {
   preferredTrack: ["ENGLISH", "BANGLA", "MIXED"],
   level: ["BEGINNER", "INTERMEDIATE", "ADVANCED"],
   uiLang: ["EN", "BN"],
-  voice: ["MIXED", "SHUDDHO", "DHAKAIYA", "CHATGAIYA", "SYLHETI"],
+  voice: ["EN", "BN"],
   practiceLevel: ["EASY", "MEDIUM", "HARD"],
 } as const;
 
@@ -23,7 +23,7 @@ const DEFAULTS = {
   preferredTrack: "MIXED",
   level: "BEGINNER",
   uiLang: "BN",
-  voice: "MIXED",
+  voice: "BN",
   practiceLevel: "MEDIUM",
   dailyGoal: 10,
   timezone: "Asia/Dhaka",
@@ -44,14 +44,23 @@ const STATIC_TRUSTED_ORIGINS = Array.from(
   ]),
 );
 
-const DEV_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+const DEV_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10\.0\.2\.2|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
+function devOriginOf(raw: string | null | undefined): string | null {
+  if (!raw || raw === "null") return null;
+  if (raw.startsWith("exp://") || raw.startsWith("phraseidioms://")) return raw;
+  try {
+    const o = new URL(raw).origin;
+    return DEV_ORIGIN_RE.test(o) ? o : null;
+  } catch {
+    return null;
+  }
+}
 
 export const trustedOrigins = (request?: Request): string[] => {
-  const origin = request?.headers.get("origin");
-  if (origin && process.env.NODE_ENV !== "production" && DEV_ORIGIN_RE.test(origin)) {
-    return [...STATIC_TRUSTED_ORIGINS, origin];
-  }
-  return STATIC_TRUSTED_ORIGINS;
+  if (process.env.NODE_ENV === "production" || !request) return STATIC_TRUSTED_ORIGINS;
+  const extra = [devOriginOf(request.headers.get("origin")), devOriginOf(request.headers.get("referer"))].filter((x): x is string => !!x);
+  return extra.length ? Array.from(new Set([...STATIC_TRUSTED_ORIGINS, ...extra])) : STATIC_TRUSTED_ORIGINS;
 };
 
 export const auth = betterAuth({
@@ -87,7 +96,7 @@ export const auth = betterAuth({
       level: { type: "string", required: false, input: true, defaultValue: "BEGINNER" },
       dailyGoal: { type: "number", required: false, input: true, defaultValue: 10 },
       uiLang: { type: "string", required: false, input: true, defaultValue: "BN" },
-      voice: { type: "string", required: false, input: true, defaultValue: "MIXED" },
+      voice: { type: "string", required: false, input: true, defaultValue: "BN" },
       timezone: { type: "string", required: false, input: true, defaultValue: "Asia/Dhaka" },
       practiceLevel: { type: "string", required: false, input: true, defaultValue: "MEDIUM" },
       onboarded: { type: "boolean", required: false, input: false, defaultValue: false },

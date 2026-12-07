@@ -145,7 +145,7 @@ function Status({ tone, title, body, rows }: { tone: "ok" | "bad"; title: string
 function NotFound({ code }: { code: string }) {
   const router = useRouter();
   const [v, setV] = useState(code);
-  const m = say("certificate.not_found", { lang: "EN", voice: "SHUDDHO" });
+  const m = say("certificate.not_found", { lang: "EN" });
   return (
     <div className="vw-narrow">
       <div className="col g10 center" style={{ alignItems: "center", textAlign: "center", padding: "30px 8px 6px" }}>

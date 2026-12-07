@@ -311,7 +311,7 @@ def erd_overview(models):
         "• User.preferredTrack is the default; a practice session / exam / mission can carry its own track<br>"
         "• Every item stores meaningEn + meaningBn, so the UI language (User.uiLang) is independent of the track<br>"
         "• User.practiceLevel (EASY | MEDIUM | HARD) is the last level picked; PracticeSession.level stores it per session (null for Review)<br>"
-        "• User.voice (MIXED | SHUDDHO | DHAKAIYA | CHATGAIYA | SYLHETI) sets the tone of app messages in the Bangla UI — docs/VOICE.md",
+        "• User.voice (EN | BN) sets the message language preference — docs/VOICE.md",
         40, 110, 360, 290,
         "shape=note;whiteSpace=wrap;html=1;size=16;fillColor=#fffde7;strokeColor=#d6b656;align=left;"
         "verticalAlign=top;spacing=10;fontSize=11;")

@@ -180,7 +180,7 @@ function seedState(): State {
     session: { id: "u-rahim", name: "Rahim Uddin", email: "demo@phraseidioms.app", role: "ADMIN", image: null },
     me: {
       id: "u-rahim", name: "Rahim Uddin", email: "demo@phraseidioms.app", role: "ADMIN", image: null, track: "ENGLISH", level: "INTERMEDIATE",
-      practiceLevel: "MEDIUM", dailyGoal: 10, uiLang: "BN", voice: "MIXED", timezone: TZ, onboarded: true, xp: 1840,
+      practiceLevel: "MEDIUM", dailyGoal: 10, uiLang: "BN", voice: "BN", timezone: TZ, onboarded: true, xp: 1840,
       createdAt: "2026-11-02T08:30:00.000Z",
     },
     streak: { current: 12, longest: 18, lastActiveOn: addDays(t, -1) },

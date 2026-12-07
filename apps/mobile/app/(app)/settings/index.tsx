@@ -16,13 +16,6 @@ type Choice = { id: string; label: string; sub?: string };
 type Pick = { title: string; value: string; items: Choice[]; apply: (id: string) => void };
 
 const LEVELS: Record<Difficulty, [string, string]> = { BEGINNER: ["New", "নতুন"], INTERMEDIATE: ["Medium", "মাঝারি"], ADVANCED: ["Skilled", "দক্ষ"] };
-const VOICE_NAME: Record<string, [string, string]> = {
-  MIXED: ["Mixed", "মিক্সড"],
-  SHUDDHO: ["Standard", "শুদ্ধ"],
-  DHAKAIYA: ["Dhakaiya", "ঢাকাইয়া"],
-  CHATGAIYA: ["Chatgaiya", "চাটগাঁইয়া"],
-  SYLHETI: ["Sylheti", "সিলেটি"],
-};
 
 function Ico({ icon, grad }: { icon: IconName; grad: GradientName }) {
   return <Sym icon={icon} grad={grad} size={30} />;
@@ -200,7 +193,6 @@ export default function Settings() {
             })
           }
         />
-        <Li left={<Ico icon="chat" grad="teal" />} title={t("Message style", "মেসেজের স্টাইল")} value={L(VOICE_NAME[prefs.voice] ?? VOICE_NAME.MIXED)} onPress={() => router.push("/settings/voice")} />
         <Li
           left={<Ico icon="moon" grad="indigo" />}
           title={t("Dark mode", "ডার্ক মোড")}

@@ -13,7 +13,7 @@ export type Track = z.infer<typeof Track>;
 export const Lang = z.enum(["EN", "BN"]);
 export type Lang = z.infer<typeof Lang>;
 
-export const Voice = z.enum(["MIXED", "SHUDDHO", "DHAKAIYA", "CHATGAIYA", "SYLHETI"]);
+export const Voice = z.enum(["EN", "BN"]);
 export type Voice = z.infer<typeof Voice>;
 
 export const ItemType = z.enum(["IDIOM", "PHRASE", "PROVERB"]);
