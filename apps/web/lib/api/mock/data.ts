@@ -11,15 +11,12 @@ export type SeedItem = {
 };
 
 export const CATEGORIES: Omit<Category, "itemCount" | "learnedCount" | "masteredCount">[] = [
-  { id: "cat-emotions", slug: "emotions", nameEn: "Emotions", nameBn: "আবেগ", icon: "smile", sortOrder: 1 },
-  { id: "cat-work", slug: "work-money", nameEn: "Work & money", nameBn: "কাজ ও টাকা", icon: "briefcase", sortOrder: 2 },
-  { id: "cat-time", slug: "time", nameEn: "Time", nameBn: "সময়", icon: "clock", sortOrder: 3 },
-  { id: "cat-food", slug: "food", nameEn: "Food", nameBn: "খাবার", icon: "utensils", sortOrder: 4 },
-  { id: "cat-animals", slug: "animals", nameEn: "Animals", nameBn: "প্রাণী", icon: "paw", sortOrder: 5 },
-  { id: "cat-exam", slug: "exam-favourites", nameEn: "Exam favourites", nameBn: "পরীক্ষায় আসে", icon: "cap", sortOrder: 6 },
+  { id: "cat-easy", slug: "easy", nameEn: "Easy", nameBn: "সহজ", icon: "sprout", sortOrder: 1 },
+  { id: "cat-medium", slug: "medium", nameEn: "Medium", nameBn: "মাঝারি", icon: "gauge", sortOrder: 2 },
+  { id: "cat-hard", slug: "hard", nameEn: "Hard", nameBn: "কঠিন", icon: "trophy", sortOrder: 3 },
 ];
 export const CATEGORY_COLOR: Record<string, string> = {
-  emotions: "orange", "work-money": "blue", time: "purple", food: "pink", animals: "brand", "exam-favourites": "indigo",
+  easy: "brand", medium: "orange", hard: "purple",
 };
 
 type Row = [slug: string, type: ItemType, text: string, en: string, bn: string, d: "B" | "I" | "A", cat: string, ex: string, tr: string, eq?: string];
@@ -105,10 +102,12 @@ const EXPLAIN: Record<string, [string, string?]> = {
   "bite-the-bullet": ["Accept something unpleasant because you can't avoid it.", "Soldiers were said to bite a bullet during surgery without anaesthetic."],
 };
 
+const DIFF_CAT: Record<Difficulty, string> = { BEGINNER: "easy", INTERMEDIATE: "medium", ADVANCED: "hard" };
+
 function build(rows: Row[], lang: Lang, prefix: string): SeedItem[] {
   return rows.map((r, i) => ({
     id: `${prefix}${String(i + 1).padStart(2, "0")}`,
-    slug: r[0], lang, type: r[1], text: r[2], meaningEn: r[3], meaningBn: r[4], difficulty: D[r[5]], category: r[6],
+    slug: r[0], lang, type: r[1], text: r[2], meaningEn: r[3], meaningBn: r[4], difficulty: D[r[5]], category: DIFF_CAT[D[r[5]]],
     example: r[7], translation: r[8], eq: r[9] ? r[9].split(",") : [],
     pron: PRON[r[0]], explanation: EXPLAIN[r[0]]?.[0], origin: EXPLAIN[r[0]]?.[1],
   }));

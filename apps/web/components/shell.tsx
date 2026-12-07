@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Icon, type IconName } from "./icon";
 import { LogoMark } from "./art";
-import { OfflineBanner } from "./kit";
+import { ErrorState, OfflineBanner } from "./kit";
 import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/api/hooks";
 import type { Role } from "@phrase/shared/api";
@@ -32,10 +32,17 @@ export function RequireAuth({ children, roles }: { children: React.ReactNode; ro
   const path = usePathname();
   const denied = !!s.data && !!roles && !roles.includes(s.data.role);
   useEffect(() => {
-    if (s.isLoading) return;
+    if (s.isLoading || s.isError) return;
     if (!s.data) router.replace(`/login?next=${encodeURIComponent(path)}`);
     else if (denied) router.replace("/home");
-  }, [s.isLoading, s.data, denied, router, path]);
+  }, [s.isLoading, s.isError, s.data, denied, router, path]);
+  if (s.isError) {
+    return (
+      <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center", padding: 24 }}>
+        <ErrorState error={s.error} retry={() => s.refetch()} />
+      </div>
+    );
+  }
   if (s.isLoading || !s.data || denied) {
     return (
       <div style={{ minHeight: "100dvh", display: "grid", placeItems: "center" }} aria-busy="true">

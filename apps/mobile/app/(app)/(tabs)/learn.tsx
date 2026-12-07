@@ -3,20 +3,23 @@ import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { ItemList, Q } from "../../../components/blocks";
-import type { IconName } from "../../../components/Icon";
+import { Icon, type IconName } from "../../../components/Icon";
 import { Chip, ChipRow, IconBtn, LargeTitle, Loading, Screen, SearchInput, Sym, Txt } from "../../../components/ui";
 import { useCategories, useItems } from "../../../lib/api/hooks";
 import type { Track } from "../../../lib/api/types";
 import { useApp, useT } from "../../../lib/app";
 import { C, isGradient, pct, shadow, type GradientName } from "../../../lib/theme";
 
+const CAT_DESC: Record<string, [string, string]> = {
+  easy: ["Everyday idioms & basic phrases", "রোজকার সহজ ইডিয়ম ও বাগধারা"],
+  medium: ["Common exam & conversation picks", "পরীক্ষা ও কথাবার্তায় প্রচলিত"],
+  hard: ["Tricky, literary & BCS-level", "বিসিএস ও উচ্চস্তরের কঠিন বাগধারা"],
+};
+
 const CAT_TILE: Record<string, [IconName, GradientName]> = {
-  emotions: ["smile", "orange"],
-  "work-money": ["briefcase", "blue"],
-  time: ["clock", "purple"],
-  food: ["utensils", "pink"],
-  animals: ["paw", "brand"],
-  "exam-favourites": ["cap", "indigo"],
+  easy: ["sprout", "brand"],
+  medium: ["gauge", "orange"],
+  hard: ["trophy", "purple"],
 };
 const TILE_GRADS: GradientName[] = ["teal", "orange", "blue", "purple", "pink", "brand", "indigo"];
 /** category tile look: known slugs keep the design's pair, others use their icon (Icon aliases/falls back) and a stable gradient */
@@ -72,33 +75,47 @@ export default function Library() {
       ) : (
         <Q q={cats}>
           {(d) => (
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+            <View style={{ gap: 12 }}>
               {(d.items ?? []).map((c, i) => {
                 const [icon, grad] = tileFor(c.slug, c.icon, i);
                 const total = c.itemCount ?? 0;
                 const learned = c.learnedCount ?? 0;
+                const mastered = c.masteredCount ?? 0;
+                const desc = CAT_DESC[c.slug];
                 return (
                   <Pressable
                     key={c.id}
                     onPress={() => router.push({ pathname: "/category/[slug]", params: { slug: c.slug, ...(track ? { track } : {}) } })}
                     accessibilityRole="button"
-                    style={({ pressed }) => [{ width: "47.9%", minWidth: 0, backgroundColor: C.surface, borderRadius: 22, padding: 14, gap: 4, borderWidth: 1, borderColor: C.line, opacity: pressed ? 0.8 : 1 }, shadow.soft]}
+                    style={({ pressed }) => [{ backgroundColor: C.surface, borderRadius: 22, padding: 16, gap: 12, borderWidth: 1, borderColor: C.line, opacity: pressed ? 0.8 : 1 }, shadow.soft]}
                   >
-                    <Sym icon={icon} grad={grad} size={44} iconSize={22} />
-                    <Txt size={16} w="700" style={{ marginTop: 10 }} lines={2}>
-                      {name(c)}
-                    </Txt>
-                    <Txt size={13} color={C.ink3} lines={1}>
-                      {prefs.uiLang === "BN" ? `${n(total)}টা · ${c.nameEn ?? ""}` : `${n(total)} items`}
-                    </Txt>
-                    {learned > 0 && total > 0 ? (
-                      <View style={{ marginTop: 6, gap: 4 }} accessibilityLabel={t(`${learned} of ${total} learned`, `${n(total)}টার মধ্যে ${n(learned)}টা শেখা`)}>
-                        <View style={{ height: 4, borderRadius: 2, backgroundColor: C.surface2, overflow: "hidden" }}>
-                          <View style={{ height: 4, width: `${pct(learned, total)}%`, backgroundColor: C.brand }} />
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+                      <Sym icon={icon} grad={grad} size={48} iconSize={24} />
+                      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                        <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6 }}>
+                          <Txt size={17} w="700" lines={1}>{name(c)}</Txt>
+                          <Txt size={12.5} color={C.ink3} lines={1}>{prefs.uiLang === "BN" ? c.nameEn : c.nameBn}</Txt>
                         </View>
-                        <Txt size={11.5} color={C.ink3} lines={2}>
-                          {t(`${learned} learned · ${c.masteredCount ?? 0} mastered`, `${n(learned)}টা শেখা · ${n(c.masteredCount ?? 0)}টা আয়ত্তে`)}
-                        </Txt>
+                        {desc ? <Txt size={13} color={C.ink2} lines={1}>{t(desc[0], desc[1])}</Txt> : null}
+                      </View>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                        <Txt size={13} w="600" color={C.ink3}>{prefs.uiLang === "BN" ? `${n(total)}টা` : `${n(total)}`}</Txt>
+                        <Icon name="right" size={16} color={C.ink3} />
+                      </View>
+                    </View>
+                    {total > 0 ? (
+                      <View style={{ gap: 5 }} accessibilityLabel={t(`${learned} of ${total} learned`, `${n(total)}টার মধ্যে ${n(learned)}টা শেখা`)}>
+                        <View style={{ height: 5, borderRadius: 3, backgroundColor: C.surface2, overflow: "hidden" }}>
+                          <View style={{ height: 5, width: `${pct(learned, total)}%`, backgroundColor: C.brand }} />
+                        </View>
+                        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                          <Txt size={12} color={C.ink3}>
+                            {learned > 0 ? t(`${n(learned)}/${n(total)} learned`, `${n(learned)}/${n(total)} শেখা`) : t(`${n(total)} items · Start learning`, `${n(total)}টা · শেখা শুরু করো`)}
+                          </Txt>
+                          {mastered > 0 ? (
+                            <Txt size={12} w="600" color={C.ok}>{t(`${n(mastered)} mastered`, `${n(mastered)}টা আয়ত্তে`)}</Txt>
+                          ) : null}
+                        </View>
                       </View>
                     ) : null}
                   </Pressable>

@@ -13,9 +13,12 @@ const ALLOWED = new Set(
   ].filter(Boolean),
 );
 
+const DEV_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
 function allowedOrigin(origin: string | null): string | null {
   if (!origin) return null;
   if (ALLOWED.has(origin) || origin.startsWith("phraseidioms://") || origin.startsWith("exp://")) return origin;
+  if (process.env.NODE_ENV !== "production" && DEV_ORIGIN_RE.test(origin)) return origin;
   return null;
 }
 

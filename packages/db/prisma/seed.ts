@@ -1,6 +1,6 @@
 /**
  * Idempotent seed: `pnpm db:seed` (re-running never duplicates rows and never wipes learner data).
- *  - 10 categories, 200 EN idioms/phrases/proverbs + 229 BN বাগধারা/প্রবাদ (PUBLISHED) with examples, 77 EN⇄BN equivalents
+ *  - 3 categories (Easy, Medium, Hard), 200 EN idioms/phrases/proverbs + 229 BN বাগধারা/প্রবাদ (PUBLISHED) with examples, 77 EN⇄BN equivalents
  *  - auto-generated PUBLISHED questions of every type (+ MIXED bridge questions, MATCH sets per category) via
  *    @phrase/core; near-synonyms ("sense groups") are kept out of each other's distractors
  *  - 16 exams (track × difficulty, themes, weekly, a 50-question mock), 9 missions, 15 badges
@@ -70,6 +70,12 @@ function toBnDigits(n: number | string) {
 // Content: categories, items, equivalents
 // ---------------------------------------------------------------------------
 
+const DIFF_CAT: Record<Difficulty, string> = { BEGINNER: "easy", INTERMEDIATE: "medium", ADVANCED: "hard" };
+const LEGACY_CATEGORY_SLUGS = [
+  "emotions", "work-study", "people", "time-chance", "money",
+  "talk-secrets", "trouble", "animals-nature", "wisdom", "effort-success",
+];
+
 async function seedCategories() {
   const map = new Map<string, string>();
   for (const [i, c] of categories.entries()) {
@@ -97,7 +103,7 @@ async function seedItems(catIds: Map<string, string>) {
       explanation: it.explanation ?? null,
       origin: it.origin ?? null,
       difficulty: it.difficulty,
-      categoryId: catIds.get(it.category) ?? null,
+      categoryId: catIds.get(DIFF_CAT[it.difficulty]) ?? null,
       status: "PUBLISHED" as const,
     };
     const row = await prisma.item.upsert({ where: { slug: it.slug }, update: data, create: { slug: it.slug, ...data } });
@@ -346,15 +352,15 @@ const pickSpecs: PickSpec[] = (
     { slug: "mixed-advanced-challenge", titleEn: "Mixed Challenge — Advanced", titleBn: "মিক্সড চ্যালেঞ্জ — কঠিন", track: "MIXED", difficulty: D.A, durationMin: 20, passPercent: 80, maxAttempts: 2, count: 25, langs: ["EN", "BN"], diffs: [D.A], bridges: 6,
       types: ["FILL_BLANK", "MCQ_REVERSE", "MCQ_MEANING", "TRUE_FALSE"],
       leadEn: "The hardest items in both languages, with EN⇄BN bridges.", leadBn: "দুই ভাষার সবচেয়ে কঠিন আইটেম, সঙ্গে ইংরেজি⇄বাংলা সেতুবন্ধ।" },
-    { slug: "theme-animals-nature", titleEn: "Theme: Animals & Nature", titleBn: "থিম: প্রাণী ও প্রকৃতি", track: "MIXED", difficulty: D.B, durationMin: 10, passPercent: 50, maxAttempts: null, count: 15, langs: ["EN", "BN"], diffs: [D.B, D.I], categories: ["animals-nature"], bridges: 3,
+    { slug: "theme-animals-nature", titleEn: "Theme: Animals & Nature", titleBn: "থিম: প্রাণী ও প্রকৃতি", track: "MIXED", difficulty: D.B, durationMin: 10, passPercent: 50, maxAttempts: null, count: 15, langs: ["EN", "BN"], diffs: [D.B, D.I], bridges: 3,
       leadEn: "Cats, dogs, crocodiles and frogs’ umbrellas.", leadBn: "বিড়াল, কুকুর, কুমির আর ব্যাঙের ছাতা।" },
-    { slug: "theme-money-matters", titleEn: "Theme: Money Matters", titleBn: "থিম: টাকা-পয়সা", track: "MIXED", difficulty: D.I, durationMin: 15, passPercent: 60, maxAttempts: null, count: 20, langs: ["EN", "BN"], diffs: [D.B, D.I, D.A], categories: ["money"], bridges: 3, match: 1,
+    { slug: "theme-money-matters", titleEn: "Theme: Money Matters", titleBn: "থিম: টাকা-পয়সা", track: "MIXED", difficulty: D.I, durationMin: 15, passPercent: 60, maxAttempts: null, count: 20, langs: ["EN", "BN"], diffs: [D.B, D.I, D.A], bridges: 3, match: 1,
       leadEn: "Idioms and বাগধারা about money, value and spending.", leadBn: "টাকা, দাম আর খরচ নিয়ে ইডিয়ম ও বাগধারা।" },
-    { slug: "theme-feelings-english", titleEn: "Theme: Feelings & Emotions (English)", titleBn: "থিম: আবেগ ও অনুভূতি (ইংরেজি)", track: "ENGLISH", difficulty: D.B, durationMin: 10, passPercent: 60, maxAttempts: 5, count: 15, langs: ["EN"], diffs: [D.B, D.I, D.A], categories: ["emotions"], match: 1,
+    { slug: "theme-feelings-english", titleEn: "Theme: Feelings & Emotions (English)", titleBn: "থিম: আবেগ ও অনুভূতি (ইংরেজি)", track: "ENGLISH", difficulty: D.B, durationMin: 10, passPercent: 60, maxAttempts: 5, count: 15, langs: ["EN"], diffs: [D.B, D.I, D.A], match: 1,
       leadEn: "Happy, nervous, angry or sad — say it like a native.", leadBn: "খুশি, নার্ভাস, রাগ বা মন খারাপ — ইংরেজিতে ঠিকঠাক বলো।" },
-    { slug: "theme-proverbs-wisdom", titleEn: "Theme: Proverbs & Wisdom", titleBn: "থিম: জ্ঞান ও প্রবাদ", track: "MIXED", difficulty: D.I, durationMin: 15, passPercent: 65, maxAttempts: null, count: 20, langs: ["EN", "BN"], diffs: [D.B, D.I, D.A], categories: ["wisdom", "effort-success"], bridges: 6,
+    { slug: "theme-proverbs-wisdom", titleEn: "Theme: Proverbs & Wisdom", titleBn: "থিম: জ্ঞান ও প্রবাদ", track: "MIXED", difficulty: D.I, durationMin: 15, passPercent: 65, maxAttempts: null, count: 20, langs: ["EN", "BN"], diffs: [D.B, D.I, D.A], bridges: 6,
       leadEn: "Proverbs in both languages and their matching pairs.", leadBn: "দুই ভাষার প্রবাদ আর তাদের জোড়া।" },
-    { slug: "theme-people-character-bn", titleEn: "Theme: People & Character (Bagdhara)", titleBn: "থিম: মানুষ ও স্বভাব (বাগধারা)", track: "BANGLA", difficulty: D.I, durationMin: 15, passPercent: 65, maxAttempts: 5, count: 20, langs: ["BN"], diffs: [D.B, D.I, D.A], categories: ["people"], match: 1,
+    { slug: "theme-people-character-bn", titleEn: "Theme: People & Character (Bagdhara)", titleBn: "থিম: মানুষ ও স্বভাব (বাগধারা)", track: "BANGLA", difficulty: D.I, durationMin: 15, passPercent: 65, maxAttempts: 5, count: 20, langs: ["BN"], diffs: [D.B, D.I, D.A], match: 1,
       leadEn: "বাগধারা that describe people — the lazy, the clever and the two-faced.", leadBn: "মানুষের স্বভাব নিয়ে বাগধারা — অলস, চালাক আর কপট।" },
     { slug: "weekly-idiom-sprint", titleEn: "Weekly Idiom Sprint", titleBn: "সাপ্তাহিক ইডিয়ম স্প্রিন্ট", track: "MIXED", difficulty: D.I, durationMin: 12, passPercent: 60, maxAttempts: 1, isWeekly: true, count: 20, langs: ["EN", "BN"], diffs: [D.B, D.I], bridges: 4,
       leadEn: "One shot per week — climb the leaderboard.", leadBn: "সপ্তাহে একবারই সুযোগ — লিডারবোর্ডে ওঠো।" },
@@ -779,7 +785,7 @@ async function seedMissions(itemIds: Map<string, string>, examIds: Map<string, s
     for (let d = 1; d <= s.durationDays; d++) {
       const slice: SeedItem[] = [];
       for (let k = 0; k < s.perDay; k++) slice.push(s.items[((d - 1) * s.perDay + k) % s.items.length]);
-      const cat = catNames.get(slice[0].category) ?? "";
+      const cat = catNames.get(DIFF_CAT[slice[0].difficulty]) ?? "";
       const last = d === s.durationDays;
       const mini = s.miniExams?.[d];
       const titleEn = last ? `Day ${d}: Final test` : mini ? `Day ${d}: ${cat.split("|")[0]} + mini test` : `Day ${d}: ${cat.split("|")[0]}`;
@@ -1291,6 +1297,7 @@ async function main() {
   const catNames = new Map(categories.map((c) => [c.slug, `${c.nameEn}|${c.nameBn}`]));
   const catSlugById = new Map([...catIds.entries()].map(([slug, id]) => [id, slug]));
   const itemIds = await seedItems(catIds);
+  await prisma.category.deleteMany({ where: { slug: { in: LEGACY_CATEGORY_SLUGS }, items: { none: {} } } });
   console.log(`  items: ${allEnglish.length} EN + ${allBangla.length} BN, ${allEquivalents.length} equivalent pairs`);
   const bank = await seedQuestions(catSlugById);
   const examIds = await seedExams(bank);

@@ -8,10 +8,15 @@ import { STATUS_LABEL, useI18n } from "@/lib/i18n";
 import { useBookmark } from "@/lib/api/hooks";
 
 const COLORS: SymColor[] = ["orange", "blue", "purple", "pink", "brand", "indigo", "teal", "red"];
-const BY_SLUG: Record<string, SymColor> = { emotions: "orange", "work-money": "blue", time: "purple", food: "pink", animals: "brand", "exam-favourites": "indigo" };
+const BY_SLUG: Record<string, SymColor> = { easy: "brand", medium: "orange", hard: "purple" };
 export const catColor = (slug: string, i = 0): SymColor => BY_SLUG[slug] ?? COLORS[i % COLORS.length];
-const ICONS = new Set(["smile", "briefcase", "clock", "utensils", "paw", "cap", "heart", "sun", "star", "book", "globe", "users", "chat"]);
+const ICONS = new Set(["sprout", "gauge", "trophy", "smile", "briefcase", "clock", "utensils", "paw", "cap", "heart", "sun", "star", "book", "globe", "users", "chat", "flame", "mountain"]);
 export const catIcon = (icon: string | null): IconName => (icon && ICONS.has(icon) ? (icon as IconName) : "book");
+export const CAT_DESC: Record<string, [string, string]> = {
+  easy: ["Everyday idioms & basic phrases", "রোজকার সহজ ইডিয়ম ও বাগধারা"],
+  medium: ["Common exam & conversation picks", "পরীক্ষা ও কথাবার্তায় প্রচলিত"],
+  hard: ["Tricky, literary & BCS-level", "বিসিএস ও উচ্চস্তরের কঠিন বাগধারা"],
+};
 
 const isBn = (s: string) => /[ঀ-৿]/.test(s);
 export const bnCls = (s: string) => (isBn(s) ? " bn" : "");

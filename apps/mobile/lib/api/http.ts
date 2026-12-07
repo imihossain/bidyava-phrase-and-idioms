@@ -23,7 +23,9 @@ function resolveApiUrl(): string {
   const hostUri: string | undefined =
     Constants.expoConfig?.hostUri ?? (Constants as unknown as { expoGoConfig?: { debuggerHost?: string } }).expoGoConfig?.debuggerHost;
   const host = hostUri?.split(":")[0];
-  if (!host || host === "localhost" || host === "127.0.0.1") return configured;
+  if (!host || host === "localhost" || host === "127.0.0.1") {
+    return Platform.OS === "android" ? configured.replace(/localhost|127\.0\.0\.1/, "10.0.2.2") : configured;
+  }
   return configured.replace(/localhost|127\.0\.0\.1/, host);
 }
 

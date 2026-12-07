@@ -368,8 +368,8 @@ button.li { width: 100%; text-align: left; color: inherit; cursor: pointer; }
 .cardlink:hover .card, .card.hov:hover { box-shadow: var(--shadow-lift); }
 .grid-cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
 @media (min-width: 1024px) { .grid-cards { grid-template-columns: 1fr 1fr; } .grid-cards > .span2 { grid-column: span 2; } }
-.grid-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (min-width: 900px) { .grid-cats { grid-template-columns: repeat(3, 1fr); } }
+.grid-cats { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 768px) { .grid-cats { grid-template-columns: repeat(3, 1fr); } }
 .sessionwrap { width: 100%; max-width: 640px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
 .sessionwrap > .content { flex: 1; }
 @media (min-width: 768px) { .sessionwrap .feedback { border-radius: 30px; margin: 0 16px 16px; } }

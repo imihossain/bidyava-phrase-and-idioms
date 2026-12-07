@@ -8,7 +8,7 @@ import { Toggle, useToast } from "@/components/kit";
 import { useAdminImport } from "@/lib/api/hooks";
 
 const HEADER = "lang,type,text,meaning_en,meaning_bn,difficulty,category,example,example_translation,explanation,origin,pronunciation,status";
-const TEMPLATE = `${HEADER}\nEN,IDIOM,Over the moon,Extremely happy,অত্যন্ত খুশি,BEGINNER,emotions,She was over the moon about the news.,খবরটা শুনে সে আনন্দে আত্মহারা।,,,,DRAFT\n`;
+const TEMPLATE = `${HEADER}\nEN,IDIOM,Over the moon,Extremely happy,অত্যন্ত খুশি,BEGINNER,easy,She was over the moon about the news.,খবরটা শুনে সে আনন্দে আত্মহারা।,,,,DRAFT\n`;
 
 /** Minimal RFC-4180 parser (quotes, escaped quotes, CRLF). Only used for the preview table. */
 function parseCsv(src: string): string[][] {

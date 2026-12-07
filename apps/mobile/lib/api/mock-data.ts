@@ -14,12 +14,9 @@ export interface MockCategory {
 }
 
 export const CATEGORIES: MockCategory[] = [
-  { id: "cat_emotions", slug: "emotions", nameEn: "Emotions", nameBn: "আবেগ", icon: "smile", sortOrder: 1 },
-  { id: "cat_work", slug: "work-money", nameEn: "Work & money", nameBn: "কাজ ও টাকা", icon: "briefcase", sortOrder: 2 },
-  { id: "cat_time", slug: "time", nameEn: "Time", nameBn: "সময়", icon: "clock", sortOrder: 3 },
-  { id: "cat_food", slug: "food", nameEn: "Food", nameBn: "খাবার", icon: "utensils", sortOrder: 4 },
-  { id: "cat_animals", slug: "animals", nameEn: "Animals", nameBn: "প্রাণী", icon: "paw", sortOrder: 5 },
-  { id: "cat_exam", slug: "exam-favourites", nameEn: "Exam favourites", nameBn: "পরীক্ষায় আসে", icon: "cap", sortOrder: 6 },
+  { id: "cat_easy", slug: "easy", nameEn: "Easy", nameBn: "সহজ", icon: "sprout", sortOrder: 1 },
+  { id: "cat_medium", slug: "medium", nameEn: "Medium", nameBn: "মাঝারি", icon: "gauge", sortOrder: 2 },
+  { id: "cat_hard", slug: "hard", nameEn: "Hard", nameBn: "কঠিন", icon: "trophy", sortOrder: 3 },
 ];
 
 export interface MockItem {
@@ -171,7 +168,9 @@ const ROWS: Row[] = [
     [["টাকা হওয়ার পর সে ধরাকে সরা জ্ঞান করে।", "After getting rich, he looks down on everyone."]]],
 ];
 
-export const ITEMS: MockItem[] = ROWS.map(([slug, lang, text, meaningEn, meaningBn, difficulty, category, examples, extra], i) => ({
+const DIFF_CAT: Record<Difficulty, string> = { BEGINNER: "easy", INTERMEDIATE: "medium", ADVANCED: "hard" };
+
+export const ITEMS: MockItem[] = ROWS.map(([slug, lang, text, meaningEn, meaningBn, difficulty, _category, examples, extra], i) => ({
   id: `itm_${String(i + 1).padStart(3, "0")}`,
   slug,
   lang,
@@ -180,7 +179,7 @@ export const ITEMS: MockItem[] = ROWS.map(([slug, lang, text, meaningEn, meaning
   meaningEn,
   meaningBn,
   difficulty,
-  category,
+  category: DIFF_CAT[difficulty],
   pronunciation: extra?.pronunciation ?? null,
   explanation: extra?.explanation ?? null,
   origin: extra?.origin ?? null,

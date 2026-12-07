@@ -29,9 +29,30 @@ const DEFAULTS = {
   timezone: "Asia/Dhaka",
 } as const;
 
-export const trustedOrigins = Array.from(
-  new Set([env.webUrl, "http://localhost:3000", "http://localhost:8081", "http://localhost:19006", "phraseidioms://", "exp://", ...env.extraOrigins]),
+const STATIC_TRUSTED_ORIGINS = Array.from(
+  new Set([
+    env.webUrl,
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8081",
+    "http://127.0.0.1:8081",
+    "http://localhost:19006",
+    "http://127.0.0.1:19006",
+    "phraseidioms://",
+    "exp://",
+    ...env.extraOrigins,
+  ]),
 );
+
+const DEV_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|10\.0\.2\.2|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
+
+export const trustedOrigins = (request?: Request): string[] => {
+  const origin = request?.headers.get("origin");
+  if (origin && process.env.NODE_ENV !== "production" && DEV_ORIGIN_RE.test(origin)) {
+    return [...STATIC_TRUSTED_ORIGINS, origin];
+  }
+  return STATIC_TRUSTED_ORIGINS;
+};
 
 export const auth = betterAuth({
   baseURL: env.authUrl,

@@ -29,16 +29,9 @@ export interface SeedItem {
 }
 
 export const categories: SeedCategory[] = [
-  { slug: "emotions", nameEn: "Emotions & mood", nameBn: "আবেগ ও অনুভূতি", icon: "heart" },
-  { slug: "work-study", nameEn: "Work & study", nameBn: "কাজ ও পড়াশোনা", icon: "briefcase" },
-  { slug: "people", nameEn: "People & character", nameBn: "মানুষ ও স্বভাব", icon: "users" },
-  { slug: "time-chance", nameEn: "Time & chance", nameBn: "সময় ও সুযোগ", icon: "clock" },
-  { slug: "money", nameEn: "Money & value", nameBn: "টাকা-পয়সা", icon: "tag" },
-  { slug: "talk-secrets", nameEn: "Talk & secrets", nameBn: "কথাবার্তা", icon: "chat" },
-  { slug: "trouble", nameEn: "Trouble & hardship", nameBn: "বিপদ ও ঝামেলা", icon: "shield" },
-  { slug: "animals-nature", nameEn: "Animals & nature", nameBn: "প্রাণী ও প্রকৃতি", icon: "paw" },
-  { slug: "wisdom", nameEn: "Wisdom & proverbs", nameBn: "জ্ঞান ও প্রবাদ", icon: "bulb" },
-  { slug: "effort-success", nameEn: "Effort & success", nameBn: "চেষ্টা ও সাফল্য", icon: "mountain" },
+  { slug: "easy", nameEn: "Easy", nameBn: "সহজ", icon: "sprout" },
+  { slug: "medium", nameEn: "Medium", nameBn: "মাঝারি", icon: "gauge" },
+  { slug: "hard", nameEn: "Hard", nameBn: "কঠিন", icon: "trophy" },
 ];
 
 /** Icon names the web + mobile apps can draw (Category.icon must be one of these). */
